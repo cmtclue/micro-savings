@@ -62,6 +62,11 @@ BASE = "<!doctype html><html><head><meta name='viewport' content='width=device-w
 
 LOGIN = """<span class='pill'>✦ SAVE A LITTLE, EVERY DAY</span><h1 class='hero'>Your money,<br>growing slowly<br>and surely.</h1><p class='sub'>Real platform. Each person has their own account. Your money is yours alone.</p><div class='card'><h2>Log in</h2><form method='post'><label>Phone number</label><input name='phone' placeholder='0759479531' required><label>Your 4-digit PIN</label><input name='pin' type='password' inputmode='numeric' maxlength='4' placeholder='••••' required><button>Log in securely</button></form><p style='text-align:center;color:#9CA3AF;font-size:13px'>Forgot PIN? Ask the owner to reset it.</p></div><div class='card'><h2>Create new account</h2><p class='sub'>New here? Create your own account. You will choose your own PIN.</p><form method='post' action='/register'><label>Full Name</label><input name='name' placeholder='Full Name e.g. Mutua' required><label>Phone number</label><input name='phone' placeholder='0712 345 678' required><label>Choose 4-digit PIN</label><input name='pin' type='password' inputmode='numeric' maxlength='4' placeholder='••••' required><button>Create My Account</button></form></div><div class='grid'><div class='mini'>💲<b>Start at KES 50</b><span>No minimum balance. Save what you can, when you can.</span></div><div class='mini'>🎯<b>Goals that motivate</b><span>Watch school fees or stock grow, bar by bar.</span></div></div>"""
 
+try:
+    init_db()
+except Exception as e:
+    print("init_db on import failed:", e)
+
 @app.route("/login", methods=["GET","POST"])
 def login():
     locked_until = session.get("locked_until", 0)

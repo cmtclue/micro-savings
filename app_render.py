@@ -327,6 +327,23 @@ def check_daraja():
         "DARAJA_PASSKEY": info("DARAJA_PASSKEY"),
     })
 
+
+@app.route("/check-token")
+@login_required
+def check_token():
+    # Safe: asks Safaricom why token fails, returns only status + Safaricom message, NEVER keys
+    key = os.environ.get("DARAJA_CONSUMER_KEY", "").strip()
+    secret = os.environ.get("DARAJA_CONSUMER_SECRET", "").strip()
+    try:
+        r = requests.get("https://sandbox.safaricom.co.ke/oauth/v1/generate?grant_type=client_credentials", auth=(key, secret), timeout=20)
+        data = r.json() if r.text else {}
+        # Hide any token if present
+        if "access_token" in data:
+            data = {"status": "OK", "has_token": True, "http_status": r.status_code}
+        return jsonify({"http_status": r.status_code, "daraja_reply": data})
+    except Exception as e:
+        return jsonify({"http_status": "error", "daraja_reply": str(e)[:200]})
+
 @app.route("/api/balance")
 @login_required
 def api_bal(): return jsonify({"balance": get_balance(current_user()["id"])})

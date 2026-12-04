@@ -64,7 +64,6 @@ def init_db():
         db.executescript("""
         CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, phone TEXT UNIQUE NOT NULL, pin_hash TEXT NOT NULL, is_admin INTEGER DEFAULT 0, must_change_pin INTEGER DEFAULT 0, created_at TEXT DEFAULT CURRENT_TIMESTAMP);
         CREATE TABLE IF NOT EXISTS transactions (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER REFERENCES users(id), type TEXT CHECK(type IN ('deposit','withdraw')), amount REAL NOT NULL CHECK(amount>0), note TEXT, method TEXT DEFAULT 'manual', status TEXT DEFAULT 'approved', created_at TEXT DEFAULT CURRENT_TIMESTAMP);
-        CREATE TABLE IF NOT EXISTS stk_requests (id SERIAL PRIMARY KEY, user_id INTEGER REFERENCES users(id), checkout_request_id TEXT UNIQUE, merchant_request_id TEXT, amount NUMERIC NOT NULL, phone TEXT NOT NULL, status TEXT DEFAULT 'pending', result_code TEXT, result_desc TEXT, mpesa_receipt TEXT, created_at TIMESTAMP DEFAULT NOW());
         CREATE TABLE IF NOT EXISTS stk_requests (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER REFERENCES users(id), checkout_request_id TEXT UNIQUE, merchant_request_id TEXT, amount REAL NOT NULL, phone TEXT NOT NULL, status TEXT DEFAULT 'pending', result_code TEXT, result_desc TEXT, mpesa_receipt TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP);
         CREATE TABLE IF NOT EXISTS goals (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER REFERENCES users(id), title TEXT NOT NULL, target_amount REAL NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP);
         """)

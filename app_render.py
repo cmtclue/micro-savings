@@ -311,6 +311,22 @@ def stk_callback():
         except: pass
     return {"ResultCode": 0, "ResultDesc": "Accepted"}
 
+
+@app.route("/check-daraja")
+@login_required
+def check_daraja():
+    # Safe check: shows only YES/NO and lengths, NEVER the secret values
+    def info(name):
+        v = os.environ.get(name, "")
+        return {"present": bool(v.strip()), "length": len(v.strip())}
+    return jsonify({
+        "DARAJA_SHORTCODE": info("DARAJA_SHORTCODE"),
+        "DARAJA_CALLBACK_URL": info("DARAJA_CALLBACK_URL"),
+        "DARAJA_CONSUMER_KEY": info("DARAJA_CONSUMER_KEY"),
+        "DARAJA_CONSUMER_SECRET": info("DARAJA_CONSUMER_SECRET"),
+        "DARAJA_PASSKEY": info("DARAJA_PASSKEY"),
+    })
+
 @app.route("/api/balance")
 @login_required
 def api_bal(): return jsonify({"balance": get_balance(current_user()["id"])})

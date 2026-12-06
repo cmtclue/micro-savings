@@ -112,7 +112,8 @@ def ai_reply(msg):
         r = requests.post(url, json=data, timeout=30)
         return r.json()["candidates"][0]["content"]["parts"][0]["text"]
     except Exception as e:
-        return "Network issue, WhatsApp us directly: 0103 028 794"
+        print("SAVABOT ERROR:", str(e)[:500], flush=True)
+        return "Network issue: " + str(e)[:200] + " | WhatsApp us: 0103 028 794"
 
 @app.route("/api/chat")
 def api_chat():

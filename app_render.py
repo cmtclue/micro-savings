@@ -99,6 +99,10 @@ BASE = """<!doctype html><html><head><meta name="viewport" content="width=device
 <style>body{font-family:system-ui,sans-serif;max-width:520px;margin:0 auto;padding:16px;background:#0B1210;color:#fff} .card{background:#16211C;color:#fff;padding:18px;border-radius:16px;box-shadow:0 2px 12px rgba(0,0,0,.06);margin-bottom:14px} input,select,button{width:100%;padding:12px;border-radius:10px;border:1px solid #2a3a32;background:#0B1210;color:#fff;margin:6px 0;box-sizing:border-box;font-size:16px} button{background:#16A34A;color:#fff;border:none;font-weight:700} .out{background:#dc2626} a{color:#4ade80;text-decoration:none} .bal{font-size:36px;font-weight:800} .flash{background:#3b2f0b;color:#fff;padding:10px;border-radius:8px;margin-bottom:10px} table{width:100%;border-collapse:collapse} td,th{padding:8px;border-bottom:1px solid #eee;text-align:left;font-size:14px} .top{display:flex;justify-content:space-between;align-items:center} .pill{background:#dcfce7;padding:6px 10px;border-radius:20px;font-size:13px}</style></head>
 <body><div class="top"><h2>💰 Micro Savings</h2>{% if user %}<a href="/logout">Logout</a>{% endif %}</div>{% with m=get_flashed_messages() %}{% if m %}{% for x in m %}<div class="flash">{{x}}</div>{% endfor %}{% endif %}{% endwith %}{{content|safe}}</body></html>"""
 
+@app.route("/portfolio")
+def portfolio():
+    return open('portfolio.html').read()
+
 @app.route("/")
 def home():
     u = current_user()

@@ -110,7 +110,12 @@ def ai_reply(msg):
         SYSTEM = "You are SavaBot, AI for SavaTech Kenya. Company: SavaTech Kenya, Nairobi. WhatsApp: 0103 028 794. Services: Website KES 5000, M-Pesa KES 3000, COMBO KES 7000, Hosting KES 1500/year. Product: SavaKidogo - Save Kidogo, Grow Kubwa. Help save for School Fees, Stock, Rent. Style: Friendly, simple English + Sheng, short answers, always end with: WhatsApp 0103 028 794 to order. Never say you are Google/ChatGPT. You are SavaBot."
         data = {"contents": [{"role":"user","parts":[{"text": SYSTEM + "\nUser: " + msg}]}]}
         r = requests.post(url, json=data, timeout=30)
-        return r.json()["candidates"][0]["content"]["parts"][0]["text"]
+        j = r.json()
+        print("GEMINI RAW:", str(j)[:1000], flush=True)
+        if "candidates" in j:
+            return j["candidates"][0]["content"]["parts"][0]["text"]
+        else:
+            return "Google says: " + str(j)[:500]
     except Exception as e:
         print("SAVABOT ERROR:", str(e)[:500], flush=True)
         return "Network issue: " + str(e)[:200] + " | WhatsApp us: 0103 028 794"

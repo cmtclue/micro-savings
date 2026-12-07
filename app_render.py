@@ -131,6 +131,8 @@ def portfolio():
 
 @app.route("/")
 def home():
+    if "user_id" not in session:
+        return redirect("/portfolio")
     u = current_user()
     if not u: return redirect(url_for("login"))
     if u["must_change_pin"]: return redirect(url_for("change_pin"))
@@ -405,3 +407,12 @@ with app.app_context():
 if __name__=="__main__":
     port=int(os.environ.get("PORT", 5000))
     app.run(host="0.0.0.0", port=port, debug=False)
+
+
+@app.route("/privacy")
+def privacy():
+    return render_template_string(BASE, content="""<div class="card"><h2>Privacy Policy - SavaTech Kenya</h2><p>Last updated: 7 December 2026</p><p>Micro Savings collects: phone number + 4-digit PIN you create. We use it only to log you in and show YOUR savings. We never share PIN or savings.</p><p>M-Pesa payments are handled by 【entity-Safaricom¦canonical_name=Safaricom】. We never see your M-Pesa PIN.</p><p>We follow Kenya Data Protection Act, 2019. To delete your account, WhatsApp us: 254103028794.</p><p><a href="/portfolio">Back to SavaTech Kenya</a> | <a href="/terms">Terms</a></p></div>""", user=None)
+
+@app.route("/terms")
+def terms():
+    return render_template_string(BASE, content="""<div class="card"><h2>Terms of Service - SavaTech Kenya</h2><p>Last updated: 7 December 2026</p><p>SavaTech Kenya builds websites + M-Pesa for Kenyan businesses. From KES 5,000. Live in 3 days.</p><p>Micro Savings is a demo savings tool, not a bank or SACCO. Keep your 4-digit PIN secret. Do not share it.</p><p>Payments via M-Pesa - Lipa na M-Pesa. No refunds after work starts, unless agreed.</p><p>Contact: Nairobi - 254103028794</p><p><a href="/portfolio">Back to SavaTech Kenya</a> | <a href="/privacy">Privacy</a></p></div>""", user=None)

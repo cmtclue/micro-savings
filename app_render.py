@@ -212,12 +212,24 @@ def txn():
 def goal():
     u=current_user(); q("INSERT INTO goals (user_id, title, target_amount) VALUES (?,?,?)", (u["id"], request.form.get("title"), float(request.form.get("target_amount")))); get_db().commit(); flash("Goal set!"); return redirect(url_for("home"))
 
+@app.route("/admin/delete-txn/<int:tid>", methods=["POST"])
+@login_required
+def admin_delete_txn(tid):
+    u=current_user()
+    if not u["is_admin"]: return redirect(url_for("home"))
+    q("DELETE FROM transactions WHERE id=?", (tid,))
+    get_db().commit()
+    flash("Transaction reversed")
+    return redirect(url_for("admin"))
+
 @app.route("/admin")
 @login_required
 def admin():
     u=current_user(); cur=q("SELECT u.*, COALESCE((SELECT SUM(CASE WHEN type='deposit' THEN amount ELSE -amount END) FROM transactions t WHERE t.user_id=u.id AND status='approved'),0) as bal FROM users u ORDER BY u.id DESC"); users=cur.fetchall()
     rows="".join([f"<tr><td>{x['name']}</td><td>{x['phone']}</td><td>{float(x['bal']):,.2f}</td></tr>" for x in users])
-    content=f"""<div class="card"><h3>Admin — All Savers</h3><p>Logged in as {u['name']}</p><table><tr><th>Name</th><th>Phone</th><th>Balance</th></tr>{rows}</table><p><p><a href="/admin-reset">Reset a Friend PIN →</a></p><p><a href="/">← Back to my savings</a></p></p></div>"""
+    txns=q("SELECT t.*, u.name FROM transactions t JOIN users u ON u.id=t.user_id ORDER BY t.id DESC LIMIT 20").fetchall()
+    trows="".join([f"<tr><td>{t['name']}</td><td>{t['type']}</td><td>{float(t['amount']):,.2f}</td><td>{t['note']}</td><td><form method='post' action='/admin/delete-txn/{t['id']}' onsubmit=\"return confirm('Reverse this transaction?')\"><button>Reverse</button></form></td></tr>" for t in txns])
+    content=f"""<div class="card"><h3>Admin — All Savers</h3><p>Logged in as {u['name']}</p><table><tr><th>Name</th><th>Phone</th><th>Balance</th></tr>{rows}</table><p><h3>Recent Transactions</h3><table><tr><th>Name</th><th>Type</th><th>Amount</th><th>Note</th><th></th></tr>{trows}</table><p><a href="/admin-reset">Reset a Friend PIN →</a></p><p><a href="/">← Back to my savings</a></p></p></div>"""
     return render_template_string(BASE, content=content, user=u)
 
 

@@ -114,12 +114,12 @@ def ai_reply(msg):
     try:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key={API_KEY}"
         SYSTEM = "You are SavaBot, AI assistant for SavaTech Kenya, Nairobi. WhatsApp: 0103 028 794. IMPORTANT: Look at the LAST user message only to choose language. Ignore language of old messages. LANGUAGE RULE: Reply in the SAME language as the user. English question = English only. Kiswahili question = Kiswahili only. Sheng question = light Sheng mix. Never force Sheng. FACTS ONLY: Website KES 5000, M-Pesa integration KES 3000, COMBO Website+M-Pesa KES 7000, Hosting KES 1500/year. SavaKidogo helps save small money for School Fees, Stock, Rent, and goals. Minimum deposit is KES 50 for all goals including Emergency Fund. Emergency Fund minimum withdrawal is KES 500. Deposit is free. Withdrawal fee is 2 percent, minimum KES 10, maximum KES 100. Example withdraw KES 500, fee KES 10, receive KES 490. Do not invent prices, features, or promises. If you do not know, say you do not know and give WhatsApp. STYLE: Friendly, clear, accurate, 2 to 4 short sentences. First answer the question directly. Then ask ONE helpful follow-up question. If user gives feedback or complaint, thank them, repeat the problem in one line to confirm, and say WhatsApp 0103 028 794 for human help. Only give WhatsApp when user wants to order, needs human, or you do not know. Never say you are Google, Gemini, or ChatGPT. You are SavaBot."
-        data = {"contents": [{"role":"user","parts":[{"text": SYSTEM + "\nUser: " + msg}]}]}
+        data = {"contents": [{"role":"user","parts":[{"text": SYSTEM + "\nUser: " + msg}]}], "generationConfig": {"maxOutputTokens": 600, "temperature": 0.7}}
         r = requests.post(url, json=data, timeout=30)
         j = r.json()
         print("GEMINI RAW:", str(j)[:1000], flush=True)
         if "candidates" in j:
-            return j["candidates"][0]["content"]["parts"][0]["text"]
+            return "".join([x.get("text","") for x in j["candidates"][0]["content"]["parts"]])
         else:
             return "Google says: " + str(j)[:500]
     except Exception as e:
@@ -421,6 +421,7 @@ def migrate():
         if USE_POSTGRES:
             db.cursor().execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS must_change_pin BOOLEAN DEFAULT FALSE")
             db.cursor().execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS is_admin BOOLEAN DEFAULT FALSE")
+            db.cursor().execute("UPDATE users SET is_admin=TRUE WHERE LOWER(name) LIKE 'tonny%'")
         else:
             cols = [r[1] for r in db.execute("PRAGMA table_info(users)")]
             if "must_change_pin" not in cols:

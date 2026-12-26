@@ -217,9 +217,16 @@ def goal():
 def admin_delete_txn(tid):
     u=current_user()
     if not u["is_admin"]: return redirect(url_for("home"))
-    q("DELETE FROM transactions WHERE id=?", (tid,))
+    t=q("SELECT * FROM transactions WHERE id=?", (tid,)).fetchone()
+    if not t: flash("Transaction not found"); return redirect(url_for("admin"))
+    if "Reversal of #" in (t["note"] or ""): flash("Cannot reverse a reversal"); return redirect(url_for("admin"))
+    done=q("SELECT id FROM transactions WHERE note LIKE ?", (f"%Reversal of #{tid} -%",)).fetchone()
+    if done: flash("Already reversed"); return redirect(url_for("admin"))
+    opp="deposit" if t["type"]=="withdraw" else "withdraw"
+    goal=(t["note"] or "Other").split(" - ")[0]
+    q("INSERT INTO transactions(user_id,type,amount,note,status) VALUES (?,?,?,?,?)", (t["user_id"],opp,t["amount"],f"{goal} - Reversal of #{tid} - {t['note']}","approved"))
     get_db().commit()
-    flash("Transaction reversed")
+    flash("Reversal created. Balance restored.")
     return redirect(url_for("admin"))
 
 @app.route("/admin")

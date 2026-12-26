@@ -59,14 +59,15 @@ def init_db():
         db.cursor().execute("""
         CREATE TABLE IF NOT EXISTS users (id SERIAL PRIMARY KEY, name TEXT NOT NULL, phone TEXT UNIQUE NOT NULL, pin_hash TEXT NOT NULL, is_admin BOOLEAN DEFAULT FALSE, must_change_pin BOOLEAN DEFAULT FALSE, created_at TIMESTAMP DEFAULT NOW());
         CREATE TABLE IF NOT EXISTS transactions (id SERIAL PRIMARY KEY, user_id INTEGER REFERENCES users(id), type TEXT CHECK(type IN ('deposit','withdraw')), amount NUMERIC NOT NULL CHECK(amount>0), note TEXT, method TEXT DEFAULT 'manual', status TEXT DEFAULT 'approved', created_at TIMESTAMP DEFAULT NOW());
-        CREATE TABLE IF NOT EXISTS stk_requests (id SERIAL PRIMARY KEY, user_id INTEGER REFERENCES users(id), checkout_request_id TEXT UNIQUE, merchant_request_id TEXT, amount NUMERIC NOT NULL, phone TEXT NOT NULL, status TEXT DEFAULT 'pending', result_code TEXT, result_desc TEXT, mpesa_receipt TEXT, created_at TIMESTAMP DEFAULT NOW());
+        CREATE TABLE IF NOT EXISTS stk_requests (id SERIAL PRIMARY KEY, user_id INTEGER REFERENCES users(id), checkout_request_id TEXT UNIQUE, merchant_request_id TEXT, amount NUMERIC NOT NULL, phone TEXT NOT NULL, status TEXT DEFAULT 'pending', result_code TEXT, result_desc TEXT, mpesa_receipt TEXT, goal TEXT DEFAULT 'Other', created_at TIMESTAMP DEFAULT NOW());
         CREATE TABLE IF NOT EXISTS goals (id SERIAL PRIMARY KEY, user_id INTEGER REFERENCES users(id), title TEXT NOT NULL, target_amount NUMERIC NOT NULL, created_at TIMESTAMP DEFAULT NOW());
+        ALTER TABLE stk_requests ADD COLUMN IF NOT EXISTS goal TEXT DEFAULT 'Other';
         """)
     else:
         db.executescript("""
         CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, phone TEXT UNIQUE NOT NULL, pin_hash TEXT NOT NULL, is_admin INTEGER DEFAULT 0, must_change_pin INTEGER DEFAULT 0, created_at TEXT DEFAULT CURRENT_TIMESTAMP);
         CREATE TABLE IF NOT EXISTS transactions (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER REFERENCES users(id), type TEXT CHECK(type IN ('deposit','withdraw')), amount REAL NOT NULL CHECK(amount>0), note TEXT, method TEXT DEFAULT 'manual', status TEXT DEFAULT 'approved', created_at TEXT DEFAULT CURRENT_TIMESTAMP);
-        CREATE TABLE IF NOT EXISTS stk_requests (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER REFERENCES users(id), checkout_request_id TEXT UNIQUE, merchant_request_id TEXT, amount REAL NOT NULL, phone TEXT NOT NULL, status TEXT DEFAULT 'pending', result_code TEXT, result_desc TEXT, mpesa_receipt TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+        CREATE TABLE IF NOT EXISTS stk_requests (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER REFERENCES users(id), checkout_request_id TEXT UNIQUE, merchant_request_id TEXT, amount REAL NOT NULL, phone TEXT NOT NULL, status TEXT DEFAULT 'pending', result_code TEXT, result_desc TEXT, mpesa_receipt TEXT, goal TEXT DEFAULT 'Other', created_at TEXT DEFAULT CURRENT_TIMESTAMP);
         CREATE TABLE IF NOT EXISTS goals (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER REFERENCES users(id), title TEXT NOT NULL, target_amount REAL NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP);
         """)
     db.commit()
@@ -150,7 +151,7 @@ def home():
     txns_html = "".join([f"<tr><td>{t['created_at']}</td><td>{t['type']}</td><td>{float(t['amount']):,.2f}</td><td>{t['note'] or ''}</td></tr>" for t in txns]) or "<tr><td colspan=4>No transactions yet</td></tr>"
     content = f"""
     <div class="card"><p>Hello, <b>{u['name']}</b> <span class="pill">{u['phone']}</span></p><div class="bal" style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap"><span id="bal-val">KES {bal:,.2f}</span> <button type="button" id="eye-btn" onclick="toggleBal()" style="background:none;border:none;font-size:22px;cursor:pointer;display:inline;vertical-align:middle;margin-left:8px">👁️</button></div><script>function toggleBal(){{var v=document.getElementById("bal-val");var b=document.getElementById("eye-btn");if(v.dataset.hidden==="1"){{v.textContent=v.dataset.real;b.textContent="👁️";v.dataset.hidden="0";localStorage.setItem("hideBal","0")}}else{{v.dataset.real=v.textContent;v.textContent="KES ......";b.textContent="🙈";v.dataset.hidden="1";localStorage.setItem("hideBal","1")}}}}if(localStorage.getItem("hideBal")==="1"){{var v=document.getElementById("bal-val");v.dataset.real=v.textContent;v.textContent="KES ......";document.getElementById("eye-btn").textContent="🙈";v.dataset.hidden="1"}}</script><p>Your money, growing slowly and surely.</p><a href="/admin">Admin View →</a></div>
-    <div class="card"><h3>Withdraw Request</h3><form method="post" action="/transaction"><input type="number" step="0.01" min="1" name="amount" placeholder="Amount e.g. 50" required><input name="note" placeholder="Note e.g. reason"><select name="type"><option value="withdraw">Withdraw (-)</option></select><select name="goal"><option>Emergency Fund</option><option>School Fees</option><option>Stock</option><option>Rent</option><option>Other</option></select><button>Save</button></form><small>Tip: KES 50/day = KES 18,250/year</small></div><div class="card"><h3>📱 Pay with M-Pesa (STK Push - Sandbox Test)</h3><p>Minimum deposit KES 50. Safaricom will send a pop-up to your phone. Enter M-Pesa PIN ONLY on your phone.</p><form method="post" action="/stk-push"><input type="number" step="1" min="1" max="1000" name="amount" placeholder="Amount e.g. 50" required><input name="phone" placeholder="Phone e.g. 0712345678" value="" ><button>Pay with M-Pesa</button></form><small>Sandbox test. Minimum deposit KES 50.</small></div>
+    <div class="card"><h3>Withdraw Request</h3><form method="post" action="/transaction"><input type="number" step="0.01" min="1" name="amount" placeholder="Amount e.g. 50" required><input name="note" placeholder="Note e.g. reason"><select name="type"><option value="withdraw">Withdraw (-)</option></select><select name="goal"><option>Emergency Fund</option><option>School Fees</option><option>Stock</option><option>Rent</option><option>Other</option></select><button>Save</button></form><small>Tip: KES 50/day = KES 18,250/year</small></div><div class="card"><h3>📱 Pay with M-Pesa (STK Push - Sandbox Test)</h3><p>Minimum deposit KES 50. Safaricom will send a pop-up to your phone. Enter M-Pesa PIN ONLY on your phone.</p><form method="post" action="/stk-push"><input type="number" step="1" min="50" max="1000" name="amount" placeholder="Amount e.g. 50" required><input name="phone" placeholder="Phone e.g. 0712345678" value="" ><select name="goal"><option>Emergency Fund</option><option>School Fees</option><option>Stock</option><option>Rent</option><option>Other</option></select><button>Pay with M-Pesa</button></form><small>Sandbox test. Minimum deposit KES 50.</small></div>
     <div class="card"><h3>🎯 Goals</h3>{goals_html}<form method="post" action="/goal"><input name="title" placeholder="Goal e.g. Emergency Fund" required><input type="number" step="0.01" min="1" name="target_amount" placeholder="Target Amount" required><button>Set Goal</button></form></div>
     <div class="card"><h3>History</h3><table><tr><th>Date</th><th>Type</th><th>Amount</th><th>Note</th></tr>{txns_html}</table></div>
     """
@@ -298,6 +299,7 @@ def stk_push():
     if amount > 1000:
         flash("Sandbox limit: KES 50 to KES 1000 only for pilot test."); return redirect(url_for("home"))
     phone = format_phone_254(request.form.get("phone") or u["phone"])
+    goal = request.form.get("goal","Other")
     shortcode = os.environ.get("DARAJA_SHORTCODE", "174379")
     passkey = os.environ.get("DARAJA_PASSKEY", "")
     callback = os.environ.get("DARAJA_CALLBACK_URL", "")
@@ -315,7 +317,7 @@ def stk_push():
     except Exception:
         flash("Safaricom did not answer. Try again."); return redirect(url_for("home"))
     if data.get("ResponseCode") == "0":
-        q("INSERT INTO stk_requests (user_id, checkout_request_id, merchant_request_id, amount, phone, status) VALUES (?,?,?,?,?,?)", (u["id"], data.get("CheckoutRequestID"), data.get("MerchantRequestID"), amount, phone, "pending"))
+        q("INSERT INTO stk_requests (user_id, checkout_request_id, merchant_request_id, amount, phone, status, goal) VALUES (?,?,?,?,?,?,?)", (u["id"], data.get("CheckoutRequestID"), data.get("MerchantRequestID"), amount, phone, "pending", goal))
         get_db().commit()
         flash(f"Check your phone {phone}. Safaricom sent a pop-up. Enter your M-Pesa PIN ONLY on your phone. Do NOT type PIN in this app.")
     else:
@@ -345,7 +347,7 @@ def stk_callback():
                     receipt = str(item.get("Value", ""))
         q("UPDATE stk_requests SET status=?, result_code=?, result_desc=?, mpesa_receipt=? WHERE checkout_request_id=?", ("approved" if code=="0" else "failed", code, desc, receipt, checkout_id))
         if code == "0":
-            q("INSERT INTO transactions (user_id, type, amount, note, method, status) VALUES (?,?,?,?,?,?)", (req["user_id"], "deposit", float(req["amount"]), f"STK Push {receipt}" if receipt else "STK Push", "stk-push", "approved"))
+            q("INSERT INTO transactions (user_id, type, amount, note, method, status) VALUES (?,?,?,?,?,?)", (req["user_id"], "deposit", float(req["amount"]), f"{req["goal"] or "Other"} - STK Push {receipt}" if receipt else f"{req["goal"] or "Other"} - STK Push", "stk-push", "approved"))
         get_db().commit()
     except Exception:
         try: get_db().rollback()

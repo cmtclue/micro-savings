@@ -1,1 +1,5 @@
-savings.db
+__pycache__/
+.env
+*.bak
+*.db
+node_modules/

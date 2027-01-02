@@ -11,18 +11,19 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#0f0f0f;color:#f
 img,svg{max-width:100%;height:auto}
 a{color:inherit}
 header{background:#fff;color:#111;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:50;box-shadow:0 2px 10px rgba(0,0,0,.08);gap:10px}
-.brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
-.logo-wrap{width:54px;height:54px;flex:0 0 54px;display:flex;align-items:center;justify-content:center}
-.logo-wrap svg{width:54px;height:54px;display:block}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+.logo-wrap{width:56px;height:56px;flex:0 0 56px;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:50%;padding:2px;box-shadow:0 1px 4px rgba(0,0,0,.12);overflow:visible}
+.logo-wrap svg{width:56px;height:56px;display:block;overflow:visible}
 .brand-text{min-width:0}
 .brand-text .name{font-size:20px;font-weight:900;line-height:1.1;color:#111;word-wrap:break-word}
 .brand-text .name .tech{color:#0a7a42}
 .brand-text .name .ke{color:#b58900}
 .brand-text .tag{display:block;font-size:9px;letter-spacing:1.8px;color:#555;margin-top:3px;font-weight:700}
 .header-right{display:flex;align-items:center;gap:10px;flex:0 0 auto}
-.flag{font-size:26px;line-height:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))}
+.flag-wrap{width:44px;height:30px;flex:0 0 44px;display:flex;align-items:center;justify-content:center;border-radius:3px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.2);border:1px solid rgba(0,0,0,.12)}
+.flag-wrap svg{width:44px;height:30px;display:block}
 #menuBtn{background:#f4f4f4;border:1px solid #ddd;color:#111;font-size:24px;padding:8px 12px;border-radius:10px;cursor:pointer;line-height:1;min-width:46px}
-#menu{display:none;background:#fff;color:#111;padding:8px 16px 16px;border-top:1px solid #e5e5e5;position:sticky;top:74px;z-index:49;box-shadow:0 8px 16px rgba(0,0,0,.06)}
+#menu{display:none;background:#fff;color:#111;padding:8px 16px 16px;border-top:1px solid #e5e5e5;position:sticky;top:78px;z-index:49;box-shadow:0 8px 16px rgba(0,0,0,.06)}
 #menu a{display:block;color:#111;text-decoration:none;font-size:18px;font-weight:700;padding:13px 4px;border-bottom:1px solid #eee}
 #menu a:last-child{border-bottom:none}
 #menu a.menu-wa{margin-top:10px;background:#0a7a42;color:#fff;border-radius:12px;text-align:center;padding:14px 10px;border-bottom:none}
@@ -38,9 +39,13 @@ section h2{margin:0 0 14px;font-size:28px;line-height:1.2}
 .card{background:#1a1a1a;border:1px solid #333;border-radius:20px;padding:18px;margin:14px 0;overflow:hidden}
 .card h3{margin:0 0 8px;font-size:24px;line-height:1.2}
 .card p{margin:8px 0;color:#e6e6e6}
-.price{color:#FFC107;font-size:20px;font-weight:800}
+.price{color:#FFC107;font-size:22px;font-weight:900;margin:6px 0}
+.old-price{color:#bbb;text-decoration:line-through;font-size:16px;font-weight:400;margin-right:8px}
 .muted{color:#bbb;font-size:14px}
 .pill{display:inline-block;background:#123a25;color:#c9f2d9;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:700;margin-bottom:8px}
+.badge-best{display:inline-block;background:#FFC107;color:#111;padding:7px 12px;border-radius:20px;font-size:12px;font-weight:900;margin-bottom:10px;letter-spacing:.3px}
+.offer-note{background:#10261a;border:1px solid #2d6a46;color:#d8ffe5;padding:10px 12px;border-radius:12px;font-size:14px;margin:10px 0}
+.deal-note{background:#2a2208;border:1px solid #8a6a00;color:#ffe89a;padding:10px 12px;border-radius:12px;font-size:14px;margin:10px 0}
 .grid{display:grid;grid-template-columns:1fr;gap:14px}
 label{display:block;font-size:14px;font-weight:700;margin:10px 0 6px;color:#f0f0f0}
 input,select,textarea{width:100%;padding:14px;border-radius:12px;border:1px solid #555;background:#111;color:#fff;font-size:16px}
@@ -51,7 +56,12 @@ textarea{min-height:90px;resize:vertical}
 .status-msg{display:none;margin-top:12px;padding:12px;border-radius:12px;font-size:14px}
 .status-msg.ok{display:block;background:#15361f;color:#d8ffe5;border:1px solid #2f7a45}
 .status-msg.err{display:block;background:#3a1717;color:#ffd8d8;border:1px solid #7a2f2f}
-footer{background:#000;padding:24px 16px 90px}
+/* Best deal card */
+.card.best-deal{border:3px solid #FFC107;background:linear-gradient(180deg,#1f1a0b 0%, #1a1a1a 100%);box-shadow:0 10px 28px rgba(255,193,7,.12);padding:22px;position:relative}
+.card.best-deal h3{font-size:28px}
+.card.best-deal .price{font-size:30px}
+.save-tag{display:inline-block;background:#0a7a42;color:#fff;padding:6px 10px;border-radius:10px;font-size:13px;font-weight:800;margin:6px 0}
+footer{background:#000;padding:24px 16px 110px}
 footer h3{margin:0 0 8px}
 footer p{color:#ccc;margin:8px 0}
 footer a{color:#ccc;text-decoration:none;display:block;margin:8px 0}
@@ -59,13 +69,20 @@ footer a{color:#ccc;text-decoration:none;display:block;margin:8px 0}
 .copy{text-align:center;color:#888;margin-top:18px;font-size:14px}
 .policy{text-align:center;padding:12px 0 0;font-size:14px}
 .policy a{display:inline;color:#ccc;margin:0 8px}
-/* SavaBot - moved up so it never covers main content/buttons */
-#savabot{position:fixed;bottom:16px;left:16px;z-index:40}
-#savabot-toggle{background:#0a7a42;color:#fff;border:none;padding:12px 16px;border-radius:30px;font-weight:800;font-size:14px;box-shadow:0 6px 16px rgba(0,0,0,.25);cursor:pointer}
-#chatbox{display:none;background:#fff;color:#111;width:300px;max-width:calc(100vw - 32px);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.35);overflow:hidden;margin-top:10px}
+.footer-brand{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.footer-brand .logo-wrap{width:56px;height:56px;flex:0 0 56px}
+.footer-brand .logo-wrap svg{width:56px;height:56px}
+.footer-brand .name{font-size:20px;font-weight:900;color:#fff;line-height:1.1}
+.footer-brand .name .tech{color:#4ade80}
+.footer-brand .name .ke{color:#FFC107}
+.footer-brand .tag{display:block;font-size:9px;letter-spacing:1.8px;color:#bbb;margin-top:3px;font-weight:700}
+/* SavaBot - smaller and higher so it never covers content/buttons */
+#savabot{position:fixed;bottom:72px;left:12px;z-index:40}
+#savabot-toggle{background:#0a7a42;color:#fff;border:none;padding:10px 14px;border-radius:26px;font-weight:800;font-size:13px;box-shadow:0 6px 16px rgba(0,0,0,.25);cursor:pointer}
+#chatbox{display:none;background:#fff;color:#111;width:290px;max-width:calc(100vw - 24px);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.35);overflow:hidden;margin-top:8px}
 .chat-head{background:#0a7a42;color:#fff;padding:12px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
 .chat-close{cursor:pointer;font-size:18px;line-height:1;padding:0 4px}
-#msgs{height:210px;overflow:auto;padding:10px;text-align:left;font-size:14px;background:#f7f7f7}
+#msgs{height:190px;overflow:auto;padding:10px;text-align:left;font-size:14px;background:#f7f7f7}
 #msgs p{margin:0 0 10px;line-height:1.4;word-wrap:break-word}
 .chat-input{display:flex;gap:6px;padding:8px;background:#fff;border-top:1px solid #eee}
 .chat-input input{flex:1;padding:10px;border-radius:20px;border:1px solid #ddd;background:#fff;color:#111;font-size:14px;min-width:0}
@@ -75,17 +92,20 @@ footer a{color:#ccc;text-decoration:none;display:block;margin:8px 0}
   .hero h1{font-size:42px;max-width:760px}
   section{padding:32px 24px;max-width:980px;margin:0 auto}
   footer .inner{max-width:980px;margin:0 auto}
-  .grid{grid-template-columns:repeat(3,1fr)}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
   #menu{padding:10px 24px 18px}
+  #savabot{bottom:20px;left:20px}
 }
 @media (max-width:420px){
   .brand-text .name{font-size:17px}
   .brand-text .tag{font-size:8px;letter-spacing:1.2px}
-  .logo-wrap,.logo-wrap svg{width:48px;height:48px;flex-basis:48px}
+  .logo-wrap,.logo-wrap svg{width:56px;height:56px;flex-basis:56px}
   .hero h1{font-size:27px}
   .card h3{font-size:22px}
-  #savabot{left:10px;bottom:10px}
-  #chatbox{width:290px}
+  .card.best-deal h3{font-size:24px}
+  #savabot{left:10px;bottom:72px}
+  #chatbox{width:280px}
+  #savabot-toggle{padding:9px 12px;font-size:12px}
 }
 </style>
 </head>
@@ -104,13 +124,42 @@ footer a{color:#ccc;text-decoration:none;display:block;margin:8px 0}
             <stop offset="0%" stop-color="#0d8a4d"/>
             <stop offset="100%" stop-color="#075f35"/>
           </linearGradient>
+          <linearGradient id="arrowGrad" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0%" stop-color="#FFE58A"/>
+            <stop offset="100%" stop-color="#FFC107"/>
+          </linearGradient>
+          <filter id="softShadow" x="-10%" y="-10%" width="130%" height="140%">
+            <feDropShadow dx="0" dy="1.2" stdDeviation="1.2" flood-color="#000" flood-opacity="0.25"/>
+          </filter>
         </defs>
-        <circle cx="50" cy="50" r="47" fill="url(#coinGold)"/>
-        <circle cx="50" cy="50" r="41" fill="none" stroke="#8a5b00" stroke-width="2.5" opacity="0.55"/>
-        <circle cx="50" cy="50" r="36" fill="url(#coinDark)"/>
-        <circle cx="50" cy="50" r="31" fill="none" stroke="#FFC107" stroke-width="2.2"/>
-        <path d="M63 36c-3.8-3.6-8.3-5.5-13.8-5.5-8.8 0-15.2 4.8-15.2 12 0 6.8 4.2 10.2 13.2 12.1 7.2 1.5 9.8 3.2 9.8 6.7 0 4-3.6 6.5-9.4 6.5-5.4 0-9.6-1.8-13.6-5.8l-4.8 5.2c4.7 4.9 10.8 7.4 18.1 7.4 9.8 0 16.8-5.1 16.8-13 0-7.2-4.4-10.8-13.9-12.8-6.8-1.4-9.1-3-9.1-6.1 0-3.4 3.1-5.6 8.2-5.6 4.2 0 7.7 1.3 10.8 4.1L63 36z" fill="#FFC107"/>
-        <circle cx="72" cy="27" r="3.2" fill="#FFE58A"/>
+        <!-- outer coin -->
+        <circle cx="50" cy="50" r="46" fill="url(#coinGold)"/>
+        <circle cx="50" cy="50" r="42" fill="none" stroke="#8a5b00" stroke-width="2.2" opacity="0.55"/>
+        <circle cx="50" cy="50" r="38.5" fill="url(#coinDark)"/>
+        <circle cx="50" cy="50" r="33.5" fill="none" stroke="#FFC107" stroke-width="2.6"/>
+        <circle cx="50" cy="50" r="31" fill="none" stroke="#FFE58A" stroke-width="0.8" opacity="0.7"/>
+        <!-- stacked coins behind S -->
+        <g filter="url(#softShadow)">
+          <ellipse cx="52" cy="67" rx="14" ry="4.2" fill="#D89B00"/>
+          <ellipse cx="52" cy="64.2" rx="14" ry="4.2" fill="#FFC107"/>
+          <ellipse cx="52" cy="61.4" rx="14" ry="4.2" fill="#FFE08A"/>
+          <ellipse cx="52" cy="58.6" rx="14" ry="4.2" fill="#FFC107"/>
+          <ellipse cx="52" cy="55.8" rx="14" ry="4.2" fill="#DFA700"/>
+          <path d="M38 55.8v2.8c0 2.3 6.3 4.2 14 4.2s14-1.9 14-4.2v-2.8" fill="#C98A00" opacity="0.9"/>
+          <path d="M38 58.6v2.8c0 2.3 6.3 4.2 14 4.2s14-1.9 14-4.2v-2.8" fill="#B87900" opacity="0.9"/>
+          <path d="M38 61.4v2.8c0 2.3 6.3 4.2 14 4.2s14-1.9 14-4.2v-2.8" fill="#A96C00" opacity="0.9"/>
+        </g>
+        <!-- bold S -->
+        <path d="M63.5 36.5c-3.7-3.8-8.4-5.8-14.2-5.8-9.2 0-15.8 5-15.8 12.5 0 7.1 4.4 10.7 13.8 12.7 6.8 1.4 9.2 3 9.2 6.2 0 3.7-3.4 6-9 6-5.5 0-9.9-1.9-13.9-6l-5.4 5.5c4.9 5.2 11.4 7.9 19 7.9 10.4 0 17.7-5.4 17.7-13.6 0-7.5-4.6-11.2-14.5-13.3-6.3-1.3-8.5-2.8-8.5-5.6 0-3.1 2.9-5.1 7.8-5.1 4.1 0 7.5 1.3 10.7 4.2l5.1-5.6z" fill="#FFC107" stroke="#7A4D00" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M63.5 36.5c-3.7-3.8-8.4-5.8-14.2-5.8-9.2 0-15.8 5-15.8 12.5 0 7.1 4.4 10.7 13.8 12.7 6.8 1.4 9.2 3 9.2 6.2 0 3.7-3.4 6-9 6-5.5 0-9.9-1.9-13.9-6l-5.4 5.5c4.9 5.2 11.4 7.9 19 7.9 10.4 0 17.7-5.4 17.7-13.6 0-7.5-4.6-11.2-14.5-13.3-6.3-1.3-8.5-2.8-8.5-5.6 0-3.1 2.9-5.1 7.8-5.1 4.1 0 7.5 1.3 10.7 4.2l5.1-5.6z" fill="url(#coinGold)" opacity="0.35"/>
+        <!-- up-right growth arrow -->
+        <g>
+          <path d="M58 48 L74 32" stroke="url(#arrowGrad)" stroke-width="4.2" stroke-linecap="round"/>
+          <path d="M64 31h11v11" fill="none" stroke="url(#arrowGrad)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M54 50l6-6" stroke="#FFEAA0" stroke-width="2" stroke-linecap="round" opacity="0.9"/>
+        </g>
+        <!-- shine -->
+        <circle cx="28" cy="28" r="4.5" fill="#FFF3A8" opacity="0.55"/>
       </svg>
     </div>
     <div class="brand-text">
@@ -119,7 +168,35 @@ footer a{color:#ccc;text-decoration:none;display:block;margin:8px 0}
     </div>
   </div>
   <div class="header-right">
-    <span class="flag" aria-label="Kenyan flag" title="Kenya">🇰🇪</span>
+    <div class="flag-wrap" aria-label="Kenyan flag" title="Kenya">
+      <svg viewBox="0 0 60 40" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Flag of Kenya">
+        <rect width="60" height="40" fill="#000"/>
+        <rect y="13.5" width="60" height="13" fill="#fff"/>
+        <rect y="15" width="60" height="10" fill="#BB0000"/>
+        <rect y="28" width="60" height="12" fill="#006600"/>
+        <!-- spears -->
+        <g transform="translate(30 20)">
+          <g transform="rotate(-28)">
+            <rect x="-1.1" y="-20" width="2.2" height="40" rx="0.8" fill="#fff"/>
+            <rect x="-0.7" y="-19.5" width="1.4" height="39" rx="0.6" fill="#d9d9d9"/>
+            <path d="M0 -24 L2.2 -17 L-2.2 -17 Z" fill="#cfcfcf"/>
+          </g>
+          <g transform="rotate(28)">
+            <rect x="-1.1" y="-20" width="2.2" height="40" rx="0.8" fill="#fff"/>
+            <rect x="-0.7" y="-19.5" width="1.4" height="39" rx="0.6" fill="#d9d9d9"/>
+            <path d="M0 -24 L2.2 -17 L-2.2 -17 Z" fill="#cfcfcf"/>
+          </g>
+          <!-- shield -->
+          <ellipse cx="0" cy="0" rx="7.2" ry="12.5" fill="#fff"/>
+          <ellipse cx="0" cy="0" rx="5.8" ry="11" fill="#BB0000"/>
+          <path d="M-5.8 0 A5.8 11 0 0 1 5.8 0 L5.8 0 A5.8 11 0 0 1 -5.8 0 Z" fill="#000"/>
+          <path d="M-5.8 0 A5.8 11 0 0 0 5.8 0 L-5.8 0 Z" fill="#006600"/>
+          <ellipse cx="0" cy="0" rx="5.8" ry="11" fill="none" stroke="#fff" stroke-width="1"/>
+          <path d="M0 -11 L0 11" stroke="#fff" stroke-width="1.2"/>
+          <path d="M-2.2 -7 L2.2 -5 L-2.2 -3 L2.2 -1 L-2.2 1 L2.2 3 L-2.2 5 L2.2 7" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+      </svg>
+    </div>
     <button id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="menu" onclick="toggleMenu()">☰</button>
   </div>
 </header>
@@ -133,13 +210,12 @@ footer a{color:#ccc;text-decoration:none;display:block;margin:8px 0}
   <a href="#contact" onclick="closeMenu()">Contact</a>
   <a class="menu-wa" href="https://wa.me/254103028794?text=Hi%20SavaTech%20Kenya%2C%20I%20need%20help" target="_blank" rel="noopener">💬 Chat on WhatsApp</a>
 </nav>
-
 <div class="hero" id="home">
   <div class="pill">SAVATECH KENYA • NAIROBI</div>
   <h1>We Build Websites + M-Pesa for Kenyan Businesses</h1>
   <p>From <b>KES 5,000</b>. Live in <b>3 days</b>. Simple, clean, and mobile friendly.</p>
   <a class="btn yellow" href="https://wa.me/254103028794?text=Hi%20SavaTech%20Kenya%2C%20I%20want%20a%20website" target="_blank" rel="noopener">💬 Chat on WhatsApp</a>
-  <a class="btn dark" href="#pay">Pay / Order Now</a>
+  <a class="btn dark" href="#pay" onclick="selectService('Website',5000)">Order Website (KES 5,000)</a>
   <a class="btn green" href="#work">See Our Work →</a>
 </div>
 
@@ -164,32 +240,42 @@ footer a{color:#ccc;text-decoration:none;display:block;margin:8px 0}
     <a class="btn green" href="https://wa.me/254103028794?text=Hi%20SavaTech%2C%20show%20me%20salon%20site%20demo" target="_blank" rel="noopener">View Demo →</a>
   </div>
 </section>
+
 <section id="services">
   <h2>What We Do</h2>
-  <div class="card">
-    <h3>Websites</h3>
-    <p class="price">from KES 5,000</p>
-    <p>A clean website that makes your biashara look serious and easy to trust.</p>
-    <a class="btn green" href="https://wa.me/254103028794?text=Hi%20SavaTech%2C%20I%20want%20a%20Website%20from%20KES%205000" target="_blank" rel="noopener">Order on WhatsApp →</a>
+  <p class="muted" style="margin-top:-4px;margin-bottom:12px;">Best deals first. Simple prices. Built for Kenyan businesses.</p>
+
+  <div class="card best-deal">
+    <div class="badge-best">BEST DEAL • LAUNCH OFFER</div>
+    <h3>COMBO: Website + M-Pesa</h3>
+    <p class="price"><span class="old-price">KES 18,000</span>KES 7,000</p>
+    <div class="save-tag">Save KES 11,000</div>
+    <div class="deal-note"><b>First 10 clients only.</b><br>Pay pole pole: <b>KES 3,500</b> deposit to start, <b>KES 3,500</b> when site is live.</div>
+    <p>Website plus M-Pesa setup together. Best for businesses that want to look serious and get paid faster.</p>
+    <a class="btn yellow" href="#pay" onclick="selectService('COMBO Website + M-Pesa',7000)">Order COMBO (KES 7,000) →</a>
   </div>
+
+  <div class="card">
+    <div class="pill">LAUNCH OFFER</div>
+    <h3>Website</h3>
+    <p class="price"><span class="old-price">KES 12,000</span>KES 5,000</p>
+    <div class="offer-note">1 page + WhatsApp button. <b>Live in 3 days.</b></div>
+    <p>A clean website that makes your biashara look serious and easy to trust.</p>
+    <a class="btn green" href="#pay" onclick="selectService('Website',5000)">Order Website (KES 5,000) →</a>
+  </div>
+
   <div class="card">
     <h3>M-Pesa Integration</h3>
     <p class="price">from KES 3,000</p>
     <p>Let customers pay you easily. We connect M-Pesa to your website or app flow.</p>
-    <a class="btn green" href="https://wa.me/254103028794?text=Hi%20SavaTech%2C%20I%20want%20M-Pesa%20Integration%20from%20KES%203000" target="_blank" rel="noopener">Order on WhatsApp →</a>
+    <a class="btn green" href="#pay" onclick="selectService('M-Pesa Integration',3000)">Order M-Pesa Integration →</a>
   </div>
+
   <div class="card">
-    <h3>Hosting</h3>
+    <h3>Hosting + Care</h3>
     <p class="price">KES 1,500/year</p>
-    <p>Your site stays online. We help keep it live and working.</p>
-    <a class="btn green" href="https://wa.me/254103028794?text=Hi%20SavaTech%2C%20I%20want%20Hosting%20KES%201500%20per%20year" target="_blank" rel="noopener">Order on WhatsApp →</a>
-  </div>
-  <div class="card" style="border-color:#5a4a1a;background:#1b1a14;">
-    <div class="pill">BEST VALUE</div>
-    <h3>COMBO: Website + M-Pesa</h3>
-    <p class="price">KES 7,000</p>
-    <p>Website plus M-Pesa setup together. Good for businesses that want to sell and get paid online.</p>
-    <a class="btn yellow" href="https://wa.me/254103028794?text=Hi%20SavaTech%2C%20I%20want%20the%20COMBO%20Website%20%2B%20M-Pesa%20KES%207000" target="_blank" rel="noopener">Order COMBO on WhatsApp →</a>
+    <p>Your site stays online. We handle hosting and small changes only.</p>
+    <a class="btn green" href="#pay" onclick="selectService('Hosting',1500)">Order Hosting (KES 1,500/year) →</a>
   </div>
 </section>
 
@@ -214,7 +300,6 @@ footer a{color:#ccc;text-decoration:none;display:block;margin:8px 0}
     <a class="btn dark" href="/login">Open SavaKidogo App →</a>
   </div>
 </section>
-
 <section id="pay">
   <h2>Pay / Place Order</h2>
   <p>Choose a service, fill your details, save your order, then confirm on WhatsApp. We will guide you on M-Pesa payment steps.</p>
@@ -222,14 +307,14 @@ footer a{color:#ccc;text-decoration:none;display:block;margin:8px 0}
     <form id="orderForm" onsubmit="submitOrder(event)">
       <label for="service">Choose service</label>
       <select id="service" name="service" required onchange="syncAmount()">
-        <option value="Website" data-amount="5000">Website - from KES 5,000</option>
+        <option value="COMBO Website + M-Pesa" data-amount="7000">COMBO Website + M-Pesa - KES 7,000 (Best Deal)</option>
+        <option value="Website" data-amount="5000">Website - KES 5,000 (Launch Offer)</option>
         <option value="M-Pesa Integration" data-amount="3000">M-Pesa Integration - from KES 3,000</option>
-        <option value="Hosting" data-amount="1500">Hosting - KES 1,500/year</option>
-        <option value="COMBO Website + M-Pesa" data-amount="7000">COMBO Website + M-Pesa - KES 7,000</option>
+        <option value="Hosting" data-amount="1500">Hosting + Care - KES 1,500/year</option>
       </select>
 
       <label for="amount">Amount (KES)</label>
-      <input id="amount" name="amount" type="number" min="1" value="5000" required>
+      <input id="amount" name="amount" type="number" min="1" value="7000" required>
 
       <label for="customer_name">Your name</label>
       <input id="customer_name" name="customer_name" type="text" placeholder="e.g. Jane Wanjiku" required>
@@ -245,7 +330,7 @@ footer a{color:#ccc;text-decoration:none;display:block;margin:8px 0}
 
       <div class="total-box">
         <div style="font-size:14px;color:#cfe8d8;">Selected total</div>
-        <div class="amt">KES <span id="totalDisplay">5000</span></div>
+        <div class="amt">KES <span id="totalDisplay">7,000</span></div>
         <div class="help" style="margin-top:6px;">M-Pesa STK Push is not live yet. After saving, you will confirm on WhatsApp and we will send payment steps.</div>
       </div>
 
@@ -256,7 +341,57 @@ footer a{color:#ccc;text-decoration:none;display:block;margin:8px 0}
 </section>
 <footer id="contact">
   <div class="inner">
-    <h3>SavaTech Kenya</h3>
+    <div class="footer-brand">
+      <div class="logo-wrap" aria-label="SavaTech Kenya logo">
+        <svg viewBox="0 0 100 100" role="img" aria-label="SavaTech coin logo" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="coinGold2" cx="35%" cy="30%" r="75%">
+              <stop offset="0%" stop-color="#FFE58A"/>
+              <stop offset="45%" stop-color="#FFC107"/>
+              <stop offset="100%" stop-color="#D89B00"/>
+            </radialGradient>
+            <linearGradient id="coinDark2" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0d8a4d"/>
+              <stop offset="100%" stop-color="#075f35"/>
+            </linearGradient>
+            <linearGradient id="arrowGrad2" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0%" stop-color="#FFE58A"/>
+              <stop offset="100%" stop-color="#FFC107"/>
+            </linearGradient>
+            <filter id="softShadow2" x="-10%" y="-10%" width="130%" height="140%">
+              <feDropShadow dx="0" dy="1.2" stdDeviation="1.2" flood-color="#000" flood-opacity="0.25"/>
+            </filter>
+          </defs>
+          <circle cx="50" cy="50" r="46" fill="url(#coinGold2)"/>
+          <circle cx="50" cy="50" r="42" fill="none" stroke="#8a5b00" stroke-width="2.2" opacity="0.55"/>
+          <circle cx="50" cy="50" r="38.5" fill="url(#coinDark2)"/>
+          <circle cx="50" cy="50" r="33.5" fill="none" stroke="#FFC107" stroke-width="2.6"/>
+          <circle cx="50" cy="50" r="31" fill="none" stroke="#FFE58A" stroke-width="0.8" opacity="0.7"/>
+          <g filter="url(#softShadow2)">
+            <ellipse cx="52" cy="67" rx="14" ry="4.2" fill="#D89B00"/>
+            <ellipse cx="52" cy="64.2" rx="14" ry="4.2" fill="#FFC107"/>
+            <ellipse cx="52" cy="61.4" rx="14" ry="4.2" fill="#FFE08A"/>
+            <ellipse cx="52" cy="58.6" rx="14" ry="4.2" fill="#FFC107"/>
+            <ellipse cx="52" cy="55.8" rx="14" ry="4.2" fill="#DFA700"/>
+            <path d="M38 55.8v2.8c0 2.3 6.3 4.2 14 4.2s14-1.9 14-4.2v-2.8" fill="#C98A00" opacity="0.9"/>
+            <path d="M38 58.6v2.8c0 2.3 6.3 4.2 14 4.2s14-1.9 14-4.2v-2.8" fill="#B87900" opacity="0.9"/>
+            <path d="M38 61.4v2.8c0 2.3 6.3 4.2 14 4.2s14-1.9 14-4.2v-2.8" fill="#A96C00" opacity="0.9"/>
+          </g>
+          <path d="M63.5 36.5c-3.7-3.8-8.4-5.8-14.2-5.8-9.2 0-15.8 5-15.8 12.5 0 7.1 4.4 10.7 13.8 12.7 6.8 1.4 9.2 3 9.2 6.2 0 3.7-3.4 6-9 6-5.5 0-9.9-1.9-13.9-6l-5.4 5.5c4.9 5.2 11.4 7.9 19 7.9 10.4 0 17.7-5.4 17.7-13.6 0-7.5-4.6-11.2-14.5-13.3-6.3-1.3-8.5-2.8-8.5-5.6 0-3.1 2.9-5.1 7.8-5.1 4.1 0 7.5 1.3 10.7 4.2l5.1-5.6z" fill="#FFC107" stroke="#7A4D00" stroke-width="1.2" stroke-linejoin="round"/>
+          <path d="M63.5 36.5c-3.7-3.8-8.4-5.8-14.2-5.8-9.2 0-15.8 5-15.8 12.5 0 7.1 4.4 10.7 13.8 12.7 6.8 1.4 9.2 3 9.2 6.2 0 3.7-3.4 6-9 6-5.5 0-9.9-1.9-13.9-6l-5.4 5.5c4.9 5.2 11.4 7.9 19 7.9 10.4 0 17.7-5.4 17.7-13.6 0-7.5-4.6-11.2-14.5-13.3-6.3-1.3-8.5-2.8-8.5-5.6 0-3.1 2.9-5.1 7.8-5.1 4.1 0 7.5 1.3 10.7 4.2l5.1-5.6z" fill="url(#coinGold2)" opacity="0.35"/>
+          <g>
+            <path d="M58 48 L74 32" stroke="url(#arrowGrad2)" stroke-width="4.2" stroke-linecap="round"/>
+            <path d="M64 31h11v11" fill="none" stroke="url(#arrowGrad2)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M54 50l6-6" stroke="#FFEAA0" stroke-width="2" stroke-linecap="round" opacity="0.9"/>
+          </g>
+          <circle cx="28" cy="28" r="4.5" fill="#FFF3A8" opacity="0.55"/>
+        </svg>
+      </div>
+      <div>
+        <div class="name">Sava<span class="tech">Tech</span> <span class="ke">Kenya</span></div>
+        <small class="tag">CLEAN GROWTH • NAIROBI</small>
+      </div>
+    </div>
     <p>We build websites + M-Pesa for Kenyan businesses.</p>
     <div class="footer-links">
       <a href="#home" onclick="closeMenu()">Home</a>
@@ -326,6 +461,15 @@ function syncAmount(){
   const amount = opt.getAttribute('data-amount') || '0';
   document.getElementById('amount').value = amount;
   document.getElementById('totalDisplay').innerText = Number(amount).toLocaleString();
+}
+function selectService(service, amount){
+  const sel = document.getElementById('service');
+  for (let i = 0; i < sel.options.length; i++) {
+    if (sel.options[i].value === service) { sel.selectedIndex = i; break; }
+  }
+  document.getElementById('amount').value = amount;
+  document.getElementById('totalDisplay').innerText = Number(amount).toLocaleString();
+  closeMenu();
 }
 document.getElementById('amount').addEventListener('input', function(){
   const v = parseInt(this.value || 0, 10);

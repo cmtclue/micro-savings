@@ -94,10 +94,13 @@ footer a{color:#ccc;text-decoration:none;display:block;margin:8px 0}
 .footer-brand{display:flex;align-items:center;gap:12px;margin-bottom:14px}
 .footer-brand .logo-wrap{width:56px;height:56px;flex:0 0 56px}
 .footer-brand .logo-wrap svg{width:56px;height:56px}
-.footer-brand .name{font-size:20px;font-weight:900;color:#fff;line-height:1.1}
-.footer-brand .name .tech{color:#4ade80}
-.footer-brand .name .ke{color:#FFC107}
-.footer-brand .tag{display:block;font-size:9px;letter-spacing:1.8px;color:#bbb;margin-top:3px;font-weight:700}
+.footer-brand .name{font-size:20px;font-weight:900;color:#22c55e;line-height:1.1}
+.footer-brand .name .tech{color:#22c55e}
+.footer-brand .name .ke{color:#22c55e}
+.footer-brand .tag{display:block;font-size:9px;letter-spacing:1.8px;color:#9a9a9a;margin-top:3px;font-weight:700}
+.policy-block{background:#121212;border:1px solid #2a2a2a;border-radius:14px;padding:14px;margin:12px 0}
+.policy-block h4{margin:0 0 6px;font-size:16px;color:#fff}
+.policy-block p{margin:0;color:#bbb;font-size:13px;line-height:1.6}
 /* SavaBot - smaller and higher so it never covers content/buttons */
 #savabot{position:fixed;bottom:72px;left:12px;z-index:40}
 #savabot-toggle{background:#0a7a42;color:#fff;border:none;padding:10px 14px;border-radius:26px;font-weight:800;font-size:13px;box-shadow:0 6px 16px rgba(0,0,0,.25);cursor:pointer}
@@ -401,9 +404,22 @@ footer a{color:#ccc;text-decoration:none;display:block;margin:8px 0}
     </form>
   </div>
 </section>
+
+<section id="privacy" style="padding-top:8px;padding-bottom:0">
+  <div class="policy-block">
+    <h4>Privacy Policy</h4>
+    <p>We only use your name, phone, and order details to contact you about your SavaTech order and support. We do not sell your information.</p>
+  </div>
+</section>
+<section id="terms" style="padding-top:0;padding-bottom:0">
+  <div class="policy-block">
+    <h4>Terms of Service</h4>
+    <p>Work starts after deposit/payment agreement. Final payment is due when the website is live. Hosting and small care changes follow the selected plan.</p>
+  </div>
+</section>
+
 <footer id="contact">
   <div class="inner">
-    <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 8.5h7M7 12h4" stroke="#FFC107" stroke-width="1.8" stroke-linecap="round"/><path d="M12 3.5a7 7 0 0 0-6.1 10.5L5 20l4.8-1.4A7 7 0 1 0 12 3.5Z" stroke="#FFC107" stroke-width="1.8" stroke-linejoin="round"/><path d="M15.2 13.2c-.3.8-1.2 1.4-2 1.2-1.8-.4-3.2-1.8-3.6-3.6-.2-.8.4-1.7 1.2-2l.5.9c.2.3.1.7-.1 1l-.2.2c.3.6.8 1.1 1.4 1.4l.2-.2c.3-.2.7-.3 1-.1l.9.5Z" stroke="#FFC107" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     <div class="footer-brand">
       <div class="logo-wrap" aria-label="SavaTech Kenya logo">
         <svg viewBox="0 0 100 100" role="img" aria-label="SavaTech coin logo" xmlns="http://www.w3.org/2000/svg">
@@ -466,11 +482,11 @@ footer a{color:#ccc;text-decoration:none;display:block;margin:8px 0}
       <a href="/crm" style="color:#777;font-size:13px">Owner CRM</a>
     </div>
     <p>WhatsApp: <a href="https://wa.me/254103028794" style="display:inline;color:#9fe0b8" target="_blank" rel="noopener">0103 028 794</a><br>
-    Email: hello@savatech.co.ke<br>
+    Email: <a href="mailto:makinocmt@gmail.com" style="display:inline;color:#9fe0b8">makinocmt@gmail.com</a><br>
     Nairobi, Kenya 🇰🇪</p>
-    <p class="copy">© 2026 SavaTech Kenya • Made in Nairobi</p>
+    <p class="copy">© 2027 SavaTech Kenya • Made in Nairobi</p>
     <div class="policy">
-      <a href="/privacy">Privacy Policy</a> | <a href="/terms">Terms of Service</a>
+      <a href="#privacy">Privacy Policy</a> | <a href="#terms">Terms of Service</a>
     </div>
   </div>
 </footer>

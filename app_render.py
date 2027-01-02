@@ -62,7 +62,9 @@ def init_db():
         CREATE TABLE IF NOT EXISTS stk_requests (id SERIAL PRIMARY KEY, user_id INTEGER REFERENCES users(id), checkout_request_id TEXT UNIQUE, merchant_request_id TEXT, amount NUMERIC NOT NULL, phone TEXT NOT NULL, status TEXT DEFAULT 'pending', result_code TEXT, result_desc TEXT, mpesa_receipt TEXT, goal TEXT DEFAULT 'Other', created_at TIMESTAMP DEFAULT NOW());
         CREATE TABLE IF NOT EXISTS goals (id SERIAL PRIMARY KEY, user_id INTEGER REFERENCES users(id), title TEXT NOT NULL, target_amount NUMERIC NOT NULL, created_at TIMESTAMP DEFAULT NOW());
         ALTER TABLE stk_requests ADD COLUMN IF NOT EXISTS goal TEXT DEFAULT 'Other';
-        CREATE TABLE IF NOT EXISTS orders (id SERIAL PRIMARY KEY, customer_name TEXT NOT NULL, phone TEXT NOT NULL, business_name TEXT, service TEXT NOT NULL, amount NUMERIC NOT NULL, notes TEXT, status TEXT DEFAULT 'New', created_at TIMESTAMP DEFAULT NOW());
+        CREATE TABLE IF NOT EXISTS orders (id SERIAL PRIMARY KEY, customer_name TEXT NOT NULL, phone TEXT NOT NULL, business_name TEXT, service TEXT NOT NULL, amount NUMERIC NOT NULL, notes TEXT, status TEXT DEFAULT 'New', source TEXT DEFAULT 'Website', follow_up_date TEXT, created_at TIMESTAMP DEFAULT NOW());
+        ALTER TABLE orders ADD COLUMN IF NOT EXISTS source TEXT DEFAULT 'Website';
+        ALTER TABLE orders ADD COLUMN IF NOT EXISTS follow_up_date TEXT;
         """)
     else:
         db.executescript("""
@@ -70,8 +72,17 @@ def init_db():
         CREATE TABLE IF NOT EXISTS transactions (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER REFERENCES users(id), type TEXT CHECK(type IN ('deposit','withdraw')), amount REAL NOT NULL CHECK(amount>0), note TEXT, method TEXT DEFAULT 'manual', status TEXT DEFAULT 'approved', created_at TEXT DEFAULT CURRENT_TIMESTAMP);
         CREATE TABLE IF NOT EXISTS stk_requests (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER REFERENCES users(id), checkout_request_id TEXT UNIQUE, merchant_request_id TEXT, amount REAL NOT NULL, phone TEXT NOT NULL, status TEXT DEFAULT 'pending', result_code TEXT, result_desc TEXT, mpesa_receipt TEXT, goal TEXT DEFAULT 'Other', created_at TEXT DEFAULT CURRENT_TIMESTAMP);
         CREATE TABLE IF NOT EXISTS goals (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER REFERENCES users(id), title TEXT NOT NULL, target_amount REAL NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP);
-        CREATE TABLE IF NOT EXISTS orders (id INTEGER PRIMARY KEY AUTOINCREMENT, customer_name TEXT NOT NULL, phone TEXT NOT NULL, business_name TEXT, service TEXT NOT NULL, amount REAL NOT NULL, notes TEXT, status TEXT DEFAULT 'New', created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+        CREATE TABLE IF NOT EXISTS orders (id INTEGER PRIMARY KEY AUTOINCREMENT, customer_name TEXT NOT NULL, phone TEXT NOT NULL, business_name TEXT, service TEXT NOT NULL, amount REAL NOT NULL, notes TEXT, status TEXT DEFAULT 'New', source TEXT DEFAULT 'Website', follow_up_date TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP);
         """)
+        # Safe migration for existing SQLite DB
+        try:
+            cols = [r[1] for r in db.execute("PRAGMA table_info(orders)").fetchall()]
+            if "source" not in cols:
+                db.execute("ALTER TABLE orders ADD COLUMN source TEXT DEFAULT 'Website'")
+            if "follow_up_date" not in cols:
+                db.execute("ALTER TABLE orders ADD COLUMN follow_up_date TEXT")
+        except Exception:
+            pass
     db.commit()
 
 @app.teardown_appcontext
@@ -128,10 +139,64 @@ def ai_reply(msg):
         print("SAVABOT ERROR:", str(e)[:500], flush=True)
         return "Network issue: " + str(e)[:200] + " | WhatsApp us: 0103 028 794"
 
+def _extract_phone(text):
+    digits = "".join(ch for ch in str(text or "") if ch.isdigit())
+    # common formats: 07xxxxxxxx, 2547xxxxxxxx, 7xxxxxxxx
+    if len(digits) == 10 and digits.startswith("0"):
+        return digits
+    if len(digits) == 12 and digits.startswith("254"):
+        return "0" + digits[3:]
+    if len(digits) == 9 and digits.startswith("7"):
+        return "0" + digits
+    return ""
+
+def _save_savabot_lead(msg):
+    phone = _extract_phone(msg)
+    if not phone:
+        return False
+    # avoid duplicate spam: if same phone already has a SavaBot lead today, skip
+    try:
+        existing = q("SELECT id FROM orders WHERE phone=? AND source='SavaBot' ORDER BY id DESC LIMIT 1", (phone,)).fetchone()
+        if existing:
+            return False
+        name = "SavaBot Lead"
+        note = (str(msg or "").strip())[:200]
+        q("""INSERT INTO orders (customer_name, phone, business_name, service, amount, notes, status, source, follow_up_date)
+               VALUES (?,?,?,?,?,?,?,?,?)""",
+          (name, phone, "", "Website", 5000, note, "New", "SavaBot", None))
+        get_db().commit()
+        return True
+    except Exception:
+        try: get_db().rollback()
+        except: pass
+        return False
+
+
 @app.route("/api/chat")
 def api_chat():
     msg = request.args.get("msg","")
-    return jsonify({"reply": ai_reply(msg)})
+    saved = _save_savabot_lead(msg)
+    reply = ai_reply(msg)
+    if saved:
+        reply = reply + " I also saved your number as a lead so our team can follow up."
+    return jsonify({"reply": reply})
+
+
+def _normalize_phone(phone):
+    return str(phone or "").strip().replace(" ", "")
+
+def _valid_phone(phone):
+    digits = "".join(ch for ch in str(phone or "") if ch.isdigit())
+    return len(digits) >= 10
+
+def _today_str():
+    return datetime.now().strftime("%Y-%m-%d")
+
+def _is_followup_due(date_str):
+    d = str(date_str or "").strip()
+    if not d:
+        return False
+    return d <= _today_str()
 
 
 @app.route("/api/order", methods=["POST"])
@@ -140,9 +205,11 @@ def api_order():
     service = str(data.get("service", "")).strip()
     amount_raw = str(data.get("amount", "")).strip()
     customer_name = str(data.get("customer_name", "")).strip()
-    phone = str(data.get("phone", "")).strip().replace(" ", "")
+    phone = _normalize_phone(data.get("phone", ""))
     business_name = str(data.get("business_name", "")).strip()
     notes = str(data.get("notes", "")).strip()
+    source = str(data.get("source", "Website")).strip() or "Website"
+    follow_up_date = str(data.get("follow_up_date", "")).strip()
 
     allowed = {
         "Website": 5000,
@@ -160,12 +227,16 @@ def api_order():
         return jsonify({"ok": False, "error": f"Minimum amount for {service} is KES {allowed[service]}."}), 400
     if not customer_name or len(customer_name) < 2:
         return jsonify({"ok": False, "error": "Enter your name."}), 400
-    digits = "".join(ch for ch in phone if ch.isdigit())
-    if len(digits) < 10:
+    if not _valid_phone(phone):
         return jsonify({"ok": False, "error": "Enter a valid phone number."}), 400
 
-    cur = q("INSERT INTO orders (customer_name, phone, business_name, service, amount, notes, status) VALUES (?,?,?,?,?,?,?)",
-            (customer_name, phone, business_name, service, amount, notes, "New"))
+    allowed_sources = {"Website", "WhatsApp", "SavaBot", "Walk-in", "Referral"}
+    if source not in allowed_sources:
+        source = "Website"
+
+    cur = q("""INSERT INTO orders (customer_name, phone, business_name, service, amount, notes, status, source, follow_up_date)
+               VALUES (?,?,?,?,?,?,?,?,?)""",
+            (customer_name, phone, business_name, service, amount, notes, "New", source, follow_up_date or None))
     db = get_db()
     db.commit()
     if USE_POSTGRES:
@@ -270,7 +341,8 @@ def admin_order_status(oid):
     q("UPDATE orders SET status=? WHERE id=?", (status, oid))
     get_db().commit()
     flash("Order status updated.")
-    return redirect(url_for("admin"))
+    ref = request.referrer or ""
+    return redirect("/crm" if "/crm" in ref else url_for("admin"))
 
 
 @app.route("/admin/delete-order/<int:oid>", methods=["POST"])
@@ -283,7 +355,52 @@ def admin_delete_order(oid):
     q("DELETE FROM orders WHERE id=?", (oid,))
     get_db().commit()
     flash("Order deleted.")
-    return redirect(url_for("admin"))
+    ref = request.referrer or ""
+    return redirect("/crm" if "/crm" in ref else url_for("admin"))
+
+
+@app.route("/crm/add", methods=["POST"])
+@login_required
+def crm_add():
+    u = current_user()
+    if not u["is_admin"]:
+        flash("Admin only.")
+        return redirect(url_for("home"))
+    customer_name = str(request.form.get("customer_name", "")).strip()
+    phone = _normalize_phone(request.form.get("phone", ""))
+    business_name = str(request.form.get("business_name", "")).strip()
+    service = str(request.form.get("service", "")).strip()
+    amount_raw = str(request.form.get("amount", "")).strip()
+    source = str(request.form.get("source", "WhatsApp")).strip() or "WhatsApp"
+    notes = str(request.form.get("notes", "")).strip()
+    follow_up_date = str(request.form.get("follow_up_date", "")).strip()
+
+    allowed_services = {
+        "Website": 5000,
+        "M-Pesa Integration": 3000,
+        "Hosting": 1500,
+        "COMBO Website + M-Pesa": 7000,
+    }
+    if service not in allowed_services:
+        service = "Website"
+    try:
+        amount = float(amount_raw) if amount_raw else float(allowed_services[service])
+    except Exception:
+        amount = float(allowed_services[service])
+    if amount < 0:
+        amount = 0
+    if not customer_name or not _valid_phone(phone):
+        flash("Enter valid name and phone.")
+        return redirect(url_for("crm"))
+    if source not in {"WhatsApp", "SavaBot", "Walk-in", "Referral", "Website"}:
+        source = "WhatsApp"
+
+    q("""INSERT INTO orders (customer_name, phone, business_name, service, amount, notes, status, source, follow_up_date)
+           VALUES (?,?,?,?,?,?,?,?,?)""",
+      (customer_name, phone, business_name, service, amount, notes, "New", source, follow_up_date or None))
+    get_db().commit()
+    flash("Customer/lead added to CRM.")
+    return redirect(url_for("crm"))
 
 
 @app.route("/admin/delete-txn/<int:tid>", methods=["POST"])
@@ -303,74 +420,22 @@ def admin_delete_txn(tid):
     flash("Reversal created. Balance restored.")
     return redirect(url_for("admin"))
 
+def _crm_wa_link(phone, name="", service=""):
+    digits = "".join(ch for ch in str(phone) if ch.isdigit())
+    if digits.startswith("0"):
+        digits = "254" + digits[1:]
+    msg = f"Hi {name or 'there'}, this is SavaTech Kenya about your {service or 'order'}."
+    return "https://wa.me/" + digits + "?text=" + requests.utils.quote(msg)
+
+
 @app.route("/admin")
 @login_required
 def admin():
+    # Micro-Savings admin (kept separate from SavaTech CRM)
     u = current_user()
     if not u["is_admin"]:
         flash("Admin only.")
         return redirect(url_for("home"))
-
-    orders = q("SELECT * FROM orders ORDER BY id DESC LIMIT 100").fetchall()
-    total_orders = len(orders)
-    total_amount = sum(float(o["amount"] or 0) for o in orders)
-    new_count = sum(1 for o in orders if (o["status"] or "") == "New")
-    paid_count = sum(1 for o in orders if (o["status"] or "") == "Paid")
-    done_count = sum(1 for o in orders if (o["status"] or "") == "Done")
-
-    def wa_link(phone, name="", service=""):
-        digits = "".join(ch for ch in str(phone) if ch.isdigit())
-        if digits.startswith("0"):
-            digits = "254" + digits[1:]
-        msg = f"Hi {name or 'there'}, this is SavaTech Kenya about your {service or 'order'}."
-        return "https://wa.me/" + digits + "?text=" + requests.utils.quote(msg)
-
-    order_rows = ""
-    for o in orders:
-        oid = o["id"]
-        status = o["status"] or "New"
-        def sel(v, status=status):
-            return "selected" if status == v else ""
-        phone = o["phone"] or ""
-        name = o["customer_name"] or ""
-        biz = o["business_name"] or ""
-        service = o["service"] or ""
-        amount = float(o["amount"] or 0)
-        notes = (o["notes"] or "")
-        created = o["created_at"]
-        order_rows += "<tr>"
-        order_rows += f"<td>#{oid}<br><small>{created}</small></td>"
-        order_rows += f"<td><b>{name}</b><br>{phone}<br><small>{biz}</small></td>"
-        order_rows += f"<td>{service}<br><b>KES {amount:,.0f}</b></td>"
-        order_rows += f"<td>{notes}</td>"
-        order_rows += "<td>"
-        order_rows += f"<form method='post' action='/admin/order-status/{oid}' style='margin-bottom:6px'>"
-        order_rows += "<select name='status' style='padding:8px;border-radius:8px;background:#0B1210;color:#fff;border:1px solid #2a3a32;width:100%'>"
-        order_rows += f"<option {sel('New')}>New</option>"
-        order_rows += f"<option {sel('Paid')}>Paid</option>"
-        order_rows += f"<option {sel('In Progress')}>In Progress</option>"
-        order_rows += f"<option {sel('Done')}>Done</option>"
-        order_rows += "</select><button style='margin-top:6px;padding:8px'>Save</button></form>"
-        order_rows += f"<a href='{wa_link(phone,name,service)}' style='display:inline-block;margin:4px 0'>WhatsApp</a>"
-        order_rows += f"<form method='post' action='/admin/delete-order/{oid}' onsubmit=\"return confirm('Delete this order?')\" style='margin-top:6px'>"
-        order_rows += "<button class='out' style='padding:8px;background:#dc2626'>Delete</button></form></td></tr>"
-    if not order_rows:
-        order_rows = "<tr><td colspan='5'>No orders yet.</td></tr>"
-
-    seen = {}
-    for o in orders:
-        key = str(o["phone"]).strip()
-        if key and key not in seen:
-            seen[key] = o
-    crm_rows = ""
-    for o in seen.values():
-        name = o["customer_name"] or ""
-        phone = o["phone"] or ""
-        biz = o["business_name"] or "-"
-        service = o["service"] or ""
-        crm_rows += f"<tr><td>{name}</td><td>{phone}</td><td>{biz}</td><td>{service}</td><td><a href='{wa_link(phone,name,service)}'>WhatsApp</a></td></tr>"
-    if not crm_rows:
-        crm_rows = "<tr><td colspan='5'>No customers yet.</td></tr>"
 
     cur = q("SELECT u.*, COALESCE((SELECT SUM(CASE WHEN type='deposit' THEN amount ELSE -amount END) FROM transactions t WHERE t.user_id=u.id AND status='approved'),0) as bal FROM users u ORDER BY u.id DESC")
     users = cur.fetchall()
@@ -378,19 +443,209 @@ def admin():
     txns = q("SELECT t.*, u.name FROM transactions t JOIN users u ON u.id=t.user_id ORDER BY t.id DESC LIMIT 20").fetchall()
     trows = "".join([f"<tr><td>{t['name']}</td><td>{t['type']}</td><td>{float(t['amount']):,.2f}</td><td>{t['note']}</td><td><form method='post' action='/admin/delete-txn/{t['id']}' onsubmit=\"return confirm('Reverse this transaction?')\"><button style='padding:8px'>Reverse</button></form></td></tr>" for t in txns]) or "<tr><td colspan='5'>No transactions yet.</td></tr>"
 
-    content = f"""<div class="card"><h3>SavaTech Admin</h3><p>Logged in as {u['name']}</p>
-<p><a href="/portfolio">&larr; Back to website</a> | <a href="/">SavaKidogo home</a> | <a href="/admin-reset">Reset a Friend PIN</a></p></div>
-<div class="card"><h3>Orders Summary</h3>
-<p><b>Total orders:</b> {total_orders} &nbsp; <b>Total amount:</b> KES {total_amount:,.0f}</p>
-<p><b>New:</b> {new_count} &nbsp; <b>Paid:</b> {paid_count} &nbsp; <b>Done:</b> {done_count}</p></div>
-<div class="card"><h3>Website Orders</h3>
-<div style="overflow:auto"><table><tr><th>Order</th><th>Customer</th><th>Service</th><th>Notes</th><th>Action</th></tr>{order_rows}</table></div></div>
-<div class="card"><h3>CRM Customers (from orders)</h3>
-<div style="overflow:auto"><table><tr><th>Name</th><th>Phone</th><th>Business</th><th>Last Service</th><th>WhatsApp</th></tr>{crm_rows}</table></div></div>
+    content = f"""<div class="card"><h3>Micro-Savings Admin</h3><p>Logged in as {u['name']}</p>
+<p><a href="/crm">Go to SavaTech CRM</a> | <a href="/portfolio">&larr; Back to website</a> | <a href="/">SavaKidogo home</a> | <a href="/admin-reset">Reset a Friend PIN</a></p></div>
 <div class="card"><h3>SavaKidogo Savers</h3>
 <div style="overflow:auto"><table><tr><th>Name</th><th>Phone</th><th>Balance</th></tr>{rows}</table></div></div>
 <div class="card"><h3>Recent SavaKidogo Transactions</h3>
 <div style="overflow:auto"><table><tr><th>Name</th><th>Type</th><th>Amount</th><th>Note</th><th></th></tr>{trows}</table></div></div>"""
+    return render_template_string(BASE, content=content, user=u)
+
+
+@app.route("/crm")
+@login_required
+def crm():
+    u = current_user()
+    if not u["is_admin"]:
+        flash("Admin only.")
+        return redirect(url_for("home"))
+
+    search = str(request.args.get("q", "")).strip().lower()
+    status_filter = str(request.args.get("status", "All")).strip()
+    if status_filter not in ("All", "New", "Paid", "In Progress", "Done", "Follow-up Today"):
+        status_filter = "All"
+
+    orders = q("SELECT * FROM orders ORDER BY id DESC LIMIT 300").fetchall()
+
+    total_orders = len(orders)
+    total_amount = sum(float(o["amount"] or 0) for o in orders)
+    paid_amount = sum(float(o["amount"] or 0) for o in orders if (o["status"] or "") in ("Paid", "Done"))
+    new_count = sum(1 for o in orders if (o["status"] or "") == "New")
+
+    def matches(o):
+        blob = " ".join([
+            str(o["customer_name"] or ""),
+            str(o["phone"] or ""),
+            str(o["business_name"] or ""),
+            str(o["service"] or ""),
+            str(o["notes"] or ""),
+            str(o["source"] or ""),
+        ]).lower()
+        if search and search not in blob:
+            return False
+        st = (o["status"] or "New")
+        if status_filter == "All":
+            return True
+        if status_filter == "Follow-up Today":
+            return _is_followup_due(o["follow_up_date"])
+        return st == status_filter
+
+    filtered = [o for o in orders if matches(o)]
+
+    def filter_link(label):
+        qv = requests.utils.quote(search)
+        sv = requests.utils.quote(label)
+        active = "style='display:inline-block;padding:8px 10px;border-radius:20px;margin:4px 6px 0 0;background:#16A34A;color:#fff;text-decoration:none;font-weight:700;'" if status_filter == label else "style='display:inline-block;padding:8px 10px;border-radius:20px;margin:4px 6px 0 0;background:#24332c;color:#fff;text-decoration:none;border:1px solid #2f4a3d;'"
+        return f"<a href='/crm?status={sv}&q={qv}' {active}>{label}</a>"
+
+    filters_html = "".join([filter_link(x) for x in ["All","New","Paid","In Progress","Done","Follow-up Today"]])
+
+    order_cards = ""
+    for o in filtered:
+        oid = o["id"]
+        status = o["status"] or "New"
+        def sel(v, status=status):
+            return "selected" if status == v else ""
+        phone = o["phone"] or ""
+        name = o["customer_name"] or ""
+        biz = o["business_name"] or "-"
+        service = o["service"] or ""
+        amount = float(o["amount"] or 0)
+        notes = (o["notes"] or "-")
+        source = (o["source"] or "Website")
+        follow = (o["follow_up_date"] or "")
+        follow_style = "color:#ff6b6b;font-weight:700;" if _is_followup_due(follow) else "color:#d7e7dd;"
+        follow_label = follow if follow else "-"
+        created = o["created_at"]
+        order_cards += f"""
+<div class="card" style="padding:14px;margin-bottom:12px">
+  <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap">
+    <div><b>#{oid} {name}</b><div style="font-size:13px;color:#bcd1c6">{created}</div></div>
+    <div style="background:#24332c;padding:6px 10px;border-radius:16px;font-size:12px">{status}</div>
+  </div>
+  <div style="margin-top:8px;font-size:14px;line-height:1.5">
+    <div><b>Phone:</b> {phone}</div>
+    <div><b>Business:</b> {biz}</div>
+    <div><b>Service:</b> {service}</div>
+    <div><b>Amount:</b> KES {amount:,.0f}</div>
+    <div><b>Source:</b> {source}</div>
+    <div><b>Follow-up:</b> <span style="{follow_style}">{follow_label}</span></div>
+    <div><b>Notes:</b> {notes}</div>
+  </div>
+  <form method="post" action="/admin/order-status/{oid}" style="margin-top:10px">
+    <label style="font-size:13px;color:#cfe2d7">Status</label>
+    <select name="status" style="padding:10px;border-radius:10px;background:#0B1210;color:#fff;border:1px solid #2a3a32;width:100%">
+      <option {sel('New')}>New</option>
+      <option {sel('Paid')}>Paid</option>
+      <option {sel('In Progress')}>In Progress</option>
+      <option {sel('Done')}>Done</option>
+    </select>
+    <button style="margin-top:8px;padding:10px">Save Status</button>
+  </form>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+    <a href="{_crm_wa_link(phone,name,service)}" style="display:inline-block;padding:10px 12px;background:#1f6f43;color:#fff;border-radius:10px;text-decoration:none">WhatsApp</a>
+    <form method="post" action="/admin/delete-order/{oid}" onsubmit="return confirm('Delete this lead/order?')" style="margin:0">
+      <button class="out" style="padding:10px 12px;background:#dc2626">Delete</button>
+    </form>
+  </div>
+</div>"""
+    if not order_cards:
+        order_cards = "<div class='card'><p>No leads/orders found.</p></div>"
+
+    # customers grouped by phone (latest record)
+    seen = {}
+    for o in orders:
+        key = str(o["phone"] or "").strip()
+        if key and key not in seen:
+            seen[key] = o
+    customer_cards = ""
+    for o in seen.values():
+        name = o["customer_name"] or ""
+        phone = o["phone"] or ""
+        biz = o["business_name"] or "-"
+        service = o["service"] or "-"
+        source = o["source"] or "Website"
+        follow = o["follow_up_date"] or "-"
+        follow_style = "color:#ff6b6b;font-weight:700;" if _is_followup_due(o["follow_up_date"]) else "color:#d7e7dd;"
+        customer_cards += f"""
+<div class="card" style="padding:14px;margin-bottom:10px">
+  <div><b>{name}</b></div>
+  <div style="font-size:14px;line-height:1.5;margin-top:6px">
+    <div><b>Phone:</b> {phone}</div>
+    <div><b>Business:</b> {biz}</div>
+    <div><b>Last service:</b> {service}</div>
+    <div><b>Source:</b> {source}</div>
+    <div><b>Follow-up:</b> <span style="{follow_style}">{follow}</span></div>
+  </div>
+  <a href="{_crm_wa_link(phone,name,service)}" style="display:inline-block;margin-top:8px;padding:10px 12px;background:#1f6f43;color:#fff;border-radius:10px;text-decoration:none">WhatsApp</a>
+</div>"""
+    if not customer_cards:
+        customer_cards = "<div class='card'><p>No customers yet.</p></div>"
+
+    content = f"""
+<div class="card">
+  <h3>SavaTech CRM</h3>
+  <p>Logged in as {u['name']}</p>
+  <p><a href="/admin">Micro-Savings Admin</a> | <a href="/portfolio">&larr; Website</a></p>
+</div>
+
+<div class="card">
+  <h3>Add Customer / Lead</h3>
+  <form method="post" action="/crm/add">
+    <label>Name</label><input name="customer_name" placeholder="Customer name" required>
+    <label>Phone</label><input name="phone" placeholder="e.g. 0712345678" required>
+    <label>Business</label><input name="business_name" placeholder="Business name">
+    <label>Service wanted</label>
+    <select name="service">
+      <option value="Website">Website (KES 5,000)</option>
+      <option value="M-Pesa Integration">M-Pesa Integration (KES 3,000)</option>
+      <option value="Hosting">Hosting + Care (KES 1,500/year)</option>
+      <option value="COMBO Website + M-Pesa">COMBO Website + M-Pesa (KES 7,000)</option>
+    </select>
+    <label>Amount (KES)</label><input name="amount" type="number" min="0" step="1" placeholder="e.g. 5000">
+    <label>Source</label>
+    <select name="source">
+      <option>WhatsApp</option>
+      <option>SavaBot</option>
+      <option>Walk-in</option>
+      <option>Referral</option>
+      <option>Website</option>
+    </select>
+    <label>Notes</label><input name="notes" placeholder="Notes">
+    <label>Follow-up date</label><input name="follow_up_date" type="date">
+    <button>Save Lead</button>
+  </form>
+</div>
+
+<div class="card">
+  <h3>Totals</h3>
+  <p><b>Total Orders:</b> {total_orders}</p>
+  <p><b>Total Amount:</b> KES {total_amount:,.0f}</p>
+  <p><b>Paid Amount (Paid + Done):</b> KES {paid_amount:,.0f}</p>
+  <p><b>New Orders:</b> {new_count}</p>
+</div>
+
+<div class="card">
+  <h3>Search & Filter</h3>
+  <form method="get" action="/crm">
+    <input name="q" value="{search.replace('"','&quot;')}" placeholder="Search name, phone, or business">
+    <input type="hidden" name="status" value="{status_filter}">
+    <button>Search</button>
+  </form>
+  <div style="margin-top:10px">{filters_html}</div>
+</div>
+
+<div class="card">
+  <h3>Leads / Orders</h3>
+  <p style="font-size:13px;color:#bcd1c6">Showing {len(filtered)} result(s).</p>
+</div>
+{order_cards}
+
+<div class="card">
+  <h3>Customers (grouped by phone)</h3>
+</div>
+{customer_cards}
+"""
     return render_template_string(BASE, content=content, user=u)
 
 

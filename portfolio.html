@@ -412,6 +412,7 @@ footer a{color:#ccc;text-decoration:none;display:block;margin:8px 0}
       <a href="#savakidogo" onclick="closeMenu()">SavaKidogo</a>
       <a href="#pay" onclick="closeMenu()">Pay</a>
       <a href="#contact" onclick="closeMenu()">Contact</a>
+      <a href="/crm" style="color:#777;font-size:13px">Owner CRM</a>
     </div>
     <p>WhatsApp: <a href="https://wa.me/254103028794" style="display:inline;color:#9fe0b8" target="_blank" rel="noopener">0103 028 794</a><br>
     Email: hello@savatech.co.ke<br>
@@ -434,6 +435,9 @@ footer a{color:#ccc;text-decoration:none;display:block;margin:8px 0}
     <div class="chat-input">
       <input id="msg" placeholder="Ask anything..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendMsg();}">
       <button type="button" onclick="sendMsg()">Send</button>
+    </div>
+    <div style="padding:0 8px 8px;background:#fff">
+      <button type="button" onclick="leaveNumber()" style="width:100%;background:#f4f4f4;color:#111;border:1px solid #ddd;padding:9px 10px;border-radius:10px;font-weight:700;cursor:pointer">Leave my number</button>
     </div>
   </div>
 </div>
@@ -538,6 +542,15 @@ function toggleChat(force){
   const open = typeof force === 'boolean' ? force : box.style.display !== 'block';
   box.style.display = open ? 'block' : 'none';
   btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+function leaveNumber(){
+  toggleChat(false);
+  selectService('Website',5000);
+  const notes = document.getElementById('notes');
+  if(notes && !notes.value) notes.value = 'Lead from SavaBot chat. Please contact me.';
+  location.hash = '#pay';
+  const name = document.getElementById('customer_name');
+  if(name) name.focus();
 }
 function escapeHtml(s){
   return String(s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; });

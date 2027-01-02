@@ -38,9 +38,17 @@ section{padding:24px 16px}
 section h2{margin:0 0 14px;font-size:28px;line-height:1.2}
 .card{background:#1a1a1a;border:1px solid #333;border-radius:20px;padding:18px;margin:14px 0;overflow:hidden}
 .card h3{margin:0 0 8px;font-size:24px;line-height:1.2}
-.card-icon{width:56px;height:56px;background:#0a7a42;border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 0 12px 0;box-shadow:inset 0 0 0 1px rgba(255,193,7,.25)}
+.card-icon{width:56px;height:56px;background:#0a7a42;border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 0 12px 0;box-shadow:inset 0 0 0 1px rgba(255,193,7,.25);flex:0 0 56px}
 .card-icon svg{width:30px;height:30px;display:block}
 .section-icon{margin-bottom:12px}
+.work-card{position:relative}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
+.card-top .card-icon{margin:0}
+.work-badge{display:inline-flex;align-items:center;gap:7px;background:#1a1a1a;color:#FFC107;border:1px solid #FFC107;border-radius:999px;padding:6px 10px;font-size:11px;font-weight:800;letter-spacing:.4px;white-space:nowrap;line-height:1;flex:0 0 auto;max-width:100%}
+.live-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.12);flex:0 0 8px}
+@media (max-width:420px){
+  .work-badge{font-size:10px;padding:6px 8px;gap:6px}
+}
 .card p{margin:8px 0;color:#e6e6e6}
 .price{color:#FFC107;font-size:22px;font-weight:900;margin:6px 0}
 .old-price{color:#bbb;text-decoration:line-through;font-size:16px;font-weight:400;margin-right:8px}
@@ -224,26 +232,49 @@ footer a{color:#ccc;text-decoration:none;display:block;margin:8px 0}
 
 <section id="work">
   <h2>Our Work - Tazama Kazi Yetu</h2>
-  <div class="card">
-    <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 9l1.5-4.5h15L21 9" stroke="#FFC107" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 9h18v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9Z" stroke="#FFC107" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 19v-5h6v5" stroke="#FFC107" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.5 9c0 1.1.9 2 2 2s2-.9 2-2m1 0c0 1.1.9 2 2 2s2-.9 2-2" stroke="#FFC107" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+
+  <div class="card work-card">
+    <div class="card-top">
+      <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 9l1.5-4.5h15L21 9" stroke="#FFC107" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 9h18v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9Z" stroke="#FFC107" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 19v-5h6v5" stroke="#FFC107" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.5 9c0 1.1.9 2 2 2s2-.9 2-2m1 0c0 1.1.9 2 2 2s2-.9 2-2" stroke="#FFC107" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+      <span class="work-badge"><span class="live-dot" aria-hidden="true"></span>LIVE APP</span>
+    </div>
     <h3>Mama Fresh Groceries</h3>
     <p>Gikomba • Website + WhatsApp + M-Pesa</p>
     <p class="muted">Simple business page that helps customers order fast.</p>
     <a class="btn green" href="https://wa.me/254103028794?text=Hi%20SavaTech%2C%20show%20me%20Mama%20Fresh%20demo" target="_blank" rel="noopener">View Demo →</a>
   </div>
-  <div class="card">
-    <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14 6.5c-1-.9-2.3-1.5-3.8-1.5-3.4 0-6.2 2.5-6.2 5.8 0 1.4.5 2.7 1.4 3.7V17h2.3l.7-1.2c.6.1 1.2.2 1.8.2.7 0 1.3-.1 1.9-.2l.7 1.2H15v-2c.7-.6 1.2-1.4 1.5-2.3H18v-2h-1.3c-.2-.7-.6-1.4-1.1-2l.7-2.2c-1.3 0-2.4.5-3.3 1.2Z" stroke="#FFC107" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.5 10h.01" stroke="#FFC107" stroke-width="2.2" stroke-linecap="round"/><path d="M7.5 10.2c.6-1 1.7-1.7 3-1.7" stroke="#FFC107" stroke-width="1.6" stroke-linecap="round"/></svg></div>
-    <h3>SavaKidogo App</h3>
+
+  <div class="card work-card">
+    <div class="card-top">
+      <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14 6.5c-1-.9-2.3-1.5-3.8-1.5-3.4 0-6.2 2.5-6.2 5.8 0 1.4.5 2.7 1.4 3.7V17h2.3l.7-1.2c.6.1 1.2.2 1.8.2.7 0 1.3-.1 1.9-.2l.7 1.2H15v-2c.7-.6 1.2-1.4 1.5-2.3H18v-2h-1.3c-.2-.7-.6-1.4-1.1-2l.7-2.2c-1.3 0-2.4.5-3.3 1.2Z" stroke="#FFC107" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.5 10h.01" stroke="#FFC107" stroke-width="2.2" stroke-linecap="round"/><path d="M7.5 10.2c.6-1 1.7-1.7 3-1.7" stroke="#FFC107" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+      <span class="work-badge"><span class="live-dot" aria-hidden="true"></span>LIVE APP</span>
+    </div>
+    <h3>SavaKidogo App <span style="font-size:0.78em;color:#cfcfcf;font-weight:700">(MICRO SAVINGS APP)</span></h3>
     <p>Save Kidogo, Grow Kubwa • Goals + Progress</p>
     <p class="muted">Micro-savings for School Fees, Stock, Rent, and Emergency Fund.</p>
     <a class="btn green" href="/login">Open SavaKidogo →</a>
   </div>
-  <div class="card">
-    <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="7" cy="7" r="2.5" stroke="#FFC107" stroke-width="1.8"/><circle cx="7" cy="17" r="2.5" stroke="#FFC107" stroke-width="1.8"/><path d="M9.2 8.8 20 18M9.2 15.2 20 6M14.2 12 17 9.2M14.2 12 17 14.8" stroke="#FFC107" stroke-width="1.8" stroke-linecap="round"/></svg></div>
-    <h3>Salon Booking Site</h3>
+
+  <div class="card work-card">
+    <div class="card-top">
+      <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5v-9Z" stroke="#FFC107" stroke-width="1.8"/><path d="M8 9h8M8 12h5M8 15h3" stroke="#FFC107" stroke-width="1.8" stroke-linecap="round"/><path d="M16.5 14.5l1 1 2-2.2" stroke="#FFC107" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <span class="work-badge"><span class="live-dot" aria-hidden="true"></span>LIVE SYSTEM</span>
+    </div>
+    <h3>SavaTech CRM</h3>
+    <p>Leads • Follow-ups • Orders</p>
+    <p class="muted">Track customers, follow up on time, and manage orders in one place.</p>
+    <a class="btn green" href="/crm">Open CRM →</a>
+  </div>
+
+  <div class="card work-card">
+    <div class="card-top">
+      <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="7" cy="7" r="2.5" stroke="#FFC107" stroke-width="1.8"/><circle cx="7" cy="17" r="2.5" stroke="#FFC107" stroke-width="1.8"/><path d="M9.2 8.8 20 18M9.2 15.2 20 6M14.2 12 17 9.2M14.2 12 17 14.8" stroke="#FFC107" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+      <span class="work-badge">CLIENT WORK</span>
+    </div>
+    <h3>Achieng Salon Booking Site</h3>
     <p>Kawangware • Bookings made easy</p>
     <p class="muted">Customers see services and book on WhatsApp.</p>
-    <a class="btn green" href="https://wa.me/254103028794?text=Hi%20SavaTech%2C%20show%20me%20salon%20site%20demo" target="_blank" rel="noopener">View Demo →</a>
+    <a class="btn green" href="https://wa.me/254103028794?text=Hi%20SavaTech%2C%20I%20want%20a%20salon%20booking%20site%20like%20Achieng%20Salon" target="_blank" rel="noopener">Order Similar →</a>
   </div>
 </section>
 

@@ -106,6 +106,24 @@ def login_required(f):
         return f(*a, **kw)
     return w
 
+
+def crm_logged_in():
+    return session.get("crm_logged_in") is True
+
+
+def _crm_expected_password():
+    # Password comes from env. Prefer CRM_PASSWORD, fallback to ADMIN_PASSWORD.
+    return os.environ.get("CRM_PASSWORD") or os.environ.get("ADMIN_PASSWORD") or ""
+
+
+def crm_auth_required(f):
+    @wraps(f)
+    def w(*a, **kw):
+        if not crm_logged_in():
+            return redirect(url_for("crm_login", next=request.path))
+        return f(*a, **kw)
+    return w
+
 def get_balance(uid):
     cur = q("SELECT COALESCE(SUM(CASE WHEN type='deposit' THEN amount ELSE -amount END),0) as b FROM transactions WHERE user_id=? AND status='approved'", (uid,))
     r = cur.fetchone()
@@ -328,13 +346,21 @@ def txn():
 def goal():
     u=current_user(); q("INSERT INTO goals (user_id, title, target_amount) VALUES (?,?,?)", (u["id"], request.form.get("title"), float(request.form.get("target_amount")))); get_db().commit(); flash("Goal set!"); return redirect(url_for("home"))
 
-@app.route("/admin/order-status/<int:oid>", methods=["POST"])
-@login_required
-def admin_order_status(oid):
+def _can_manage_orders():
+    if crm_logged_in():
+        return True
     u = current_user()
-    if not u["is_admin"]:
-        flash("Admin only.")
-        return redirect(url_for("home"))
+    return bool(u and u["is_admin"])
+
+
+@app.route("/admin/order-status/<int:oid>", methods=["POST"])
+def admin_order_status(oid):
+    if not _can_manage_orders():
+        # keep CRM flow on CRM login, micro-savings flow on micro-savings login
+        ref = request.referrer or ""
+        if "/crm" in ref:
+            return redirect(url_for("crm_login", next="/crm"))
+        return redirect(url_for("login"))
     status = request.form.get("status", "New")
     if status not in ("New", "Paid", "In Progress", "Done"):
         status = "New"
@@ -346,12 +372,12 @@ def admin_order_status(oid):
 
 
 @app.route("/admin/delete-order/<int:oid>", methods=["POST"])
-@login_required
 def admin_delete_order(oid):
-    u = current_user()
-    if not u["is_admin"]:
-        flash("Admin only.")
-        return redirect(url_for("home"))
+    if not _can_manage_orders():
+        ref = request.referrer or ""
+        if "/crm" in ref:
+            return redirect(url_for("crm_login", next="/crm"))
+        return redirect(url_for("login"))
     q("DELETE FROM orders WHERE id=?", (oid,))
     get_db().commit()
     flash("Order deleted.")
@@ -452,13 +478,92 @@ def admin():
     return render_template_string(BASE, content=content, user=u)
 
 
+CRM_LOGIN_PAGE = """<!doctype html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SavaTech CRM Login</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#0f0f0f;color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.wrap{width:100%;max-width:420px}
+.card{background:#1a1a1a;border:1px solid #333;border-radius:20px;padding:22px;box-shadow:0 10px 28px rgba(0,0,0,.25)}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.logo{width:56px;height:56px;flex:0 0 56px;background:#fff;border-radius:50%;padding:2px;display:flex;align-items:center;justify-content:center}
+.logo svg{width:56px;height:56px;display:block}
+.name{font-size:22px;font-weight:900;line-height:1.1}
+.name .tech{color:#4ade80}.name .ke{color:#FFC107}
+.tag{display:block;font-size:9px;letter-spacing:1.8px;color:#bbb;margin-top:4px;font-weight:700}
+h1{margin:0 0 6px;font-size:28px;line-height:1.2}
+p{color:#d6d6d6;margin:0 0 14px}
+label{display:block;font-size:14px;font-weight:700;margin:10px 0 6px}
+input{width:100%;padding:14px;border-radius:12px;border:1px solid #555;background:#111;color:#fff;font-size:16px}
+button{width:100%;margin-top:14px;padding:14px;border-radius:12px;border:none;background:#0a7a42;color:#fff;font-size:16px;font-weight:800;cursor:pointer}
+.err{background:#3a1717;color:#ffd8d8;border:1px solid #7a2f2f;padding:10px 12px;border-radius:10px;margin-bottom:12px;font-size:14px}
+.note{font-size:12px;color:#aaa;margin-top:12px}
+a{color:#9fe0b8}
+</style></head><body>
+<div class="wrap"><div class="card">
+  <div class="brand">
+    <div class="logo" aria-label="SavaTech Kenya logo">
+      <svg viewBox="0 0 100 100" role="img" aria-label="SavaTech coin logo" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="coinGoldL" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#FFE58A"/><stop offset="45%" stop-color="#FFC107"/><stop offset="100%" stop-color="#D89B00"/></radialGradient>
+          <linearGradient id="coinDarkL" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0d8a4d"/><stop offset="100%" stop-color="#075f35"/></linearGradient>
+          <linearGradient id="arrowGradL" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#FFE58A"/><stop offset="100%" stop-color="#FFC107"/></linearGradient>
+          <filter id="softShadowL" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="0" dy="1.2" stdDeviation="1.2" flood-color="#000" flood-opacity="0.25"/></filter>
+        </defs>
+        <circle cx="50" cy="50" r="46" fill="url(#coinGoldL)"/>
+        <circle cx="50" cy="50" r="42" fill="none" stroke="#8a5b00" stroke-width="2.2" opacity="0.55"/>
+        <circle cx="50" cy="50" r="38.5" fill="url(#coinDarkL)"/>
+        <circle cx="50" cy="50" r="33.5" fill="none" stroke="#FFC107" stroke-width="2.6"/>
+        <g filter="url(#softShadowL)">
+          <ellipse cx="52" cy="67" rx="14" ry="4.2" fill="#D89B00"/><ellipse cx="52" cy="64.2" rx="14" ry="4.2" fill="#FFC107"/><ellipse cx="52" cy="61.4" rx="14" ry="4.2" fill="#FFE08A"/><ellipse cx="52" cy="58.6" rx="14" ry="4.2" fill="#FFC107"/><ellipse cx="52" cy="55.8" rx="14" ry="4.2" fill="#DFA700"/>
+          <path d="M38 55.8v2.8c0 2.3 6.3 4.2 14 4.2s14-1.9 14-4.2v-2.8" fill="#C98A00" opacity="0.9"/>
+          <path d="M38 58.6v2.8c0 2.3 6.3 4.2 14 4.2s14-1.9 14-4.2v-2.8" fill="#B87900" opacity="0.9"/>
+          <path d="M38 61.4v2.8c0 2.3 6.3 4.2 14 4.2s14-1.9 14-4.2v-2.8" fill="#A96C00" opacity="0.9"/>
+        </g>
+        <path d="M63.5 36.5c-3.7-3.8-8.4-5.8-14.2-5.8-9.2 0-15.8 5-15.8 12.5 0 7.1 4.4 10.7 13.8 12.7 6.8 1.4 9.2 3 9.2 6.2 0 3.7-3.4 6-9 6-5.5 0-9.9-1.9-13.9-6l-5.4 5.5c4.9 5.2 11.4 7.9 19 7.9 10.4 0 17.7-5.4 17.7-13.6 0-7.5-4.6-11.2-14.5-13.3-6.3-1.3-8.5-2.8-8.5-5.6 0-3.1 2.9-5.1 7.8-5.1 4.1 0 7.5 1.3 10.7 4.2l5.1-5.6z" fill="#FFC107" stroke="#7A4D00" stroke-width="1.2" stroke-linejoin="round"/>
+        <g><path d="M58 48 L74 32" stroke="url(#arrowGradL)" stroke-width="4.2" stroke-linecap="round"/><path d="M64 31h11v11" fill="none" stroke="url(#arrowGradL)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></g>
+      </svg>
+    </div>
+    <div><div class="name">Sava<span class="tech">Tech</span> <span class="ke">Kenya</span></div><small class="tag">CLEAN GROWTH • NAIROBI</small></div>
+  </div>
+  <h1>SavaTech CRM Login</h1>
+  <p>Owner access only.</p>
+  {% if error %}<div class="err">{{ error }}</div>{% endif %}
+  <form method="post">
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" placeholder="Enter CRM password" required autofocus>
+    <button type="submit">Login</button>
+  </form>
+  <div class="note"><a href="/portfolio">&larr; Back to website</a></div>
+</div></div></body></html>"""
+
+
+@app.route("/crm/login", methods=["GET", "POST"])
+def crm_login():
+    if crm_logged_in():
+        return redirect(url_for("crm"))
+    error = ""
+    if request.method == "POST":
+        pw = request.form.get("password", "")
+        expected = _crm_expected_password()
+        if expected and pw == expected:
+            session["crm_logged_in"] = True
+            nxt = request.args.get("next", "")
+            if isinstance(nxt, str) and nxt.startswith("/crm"):
+                return redirect(nxt)
+            return redirect(url_for("crm"))
+        error = "Wrong password"
+    return render_template_string(CRM_LOGIN_PAGE, error=error)
+
+
+@app.route("/crm/logout")
+def crm_logout():
+    session.pop("crm_logged_in", None)
+    return redirect(url_for("crm_login"))
+
+
 @app.route("/crm")
-@login_required
+@crm_auth_required
 def crm():
-    u = current_user()
-    if not u["is_admin"]:
-        flash("Admin only.")
-        return redirect(url_for("home"))
 
     search = str(request.args.get("q", "")).strip().lower()
     status_filter = str(request.args.get("status", "All")).strip()
@@ -585,8 +690,8 @@ def crm():
     content = f"""
 <div class="card">
   <h3>SavaTech CRM</h3>
-  <p>Logged in as {u['name']}</p>
-  <p><a href="/admin">Micro-Savings Admin</a> | <a href="/portfolio">&larr; Website</a></p>
+  <p>Owner access</p>
+  <p><a href="/portfolio">&larr; Website</a> | <a href="/crm/logout">Logout</a></p>
 </div>
 
 <div class="card">

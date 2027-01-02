@@ -1,25 +1,418 @@
-<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SavaTech Kenya</title><style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#0f0f0f;color:#fff}
-header{background:#000;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
-.logo{font-size:20px;font-weight:900}.logo b{color:#FFC107}.logo small{display:block;font-size:9px;letter-spacing:2px;color:#aaa}
-#menuBtn{background:#1a1a1a;border:1px solid #333;color:#fff;font-size:24px;padding:8px 14px;border-radius:12px;cursor:pointer}
-#menu{display:none;background:#111;padding:10px 16px 20px;border-top:1px solid #333}#menu a{display:block;color:#fff;text-decoration:none;font-size:22px;font-weight:700;padding:14px 4px;border-bottom:1px solid #222}
-.hero{background:linear-gradient(135deg,#0a7a42,#1a5a2e);padding:28px 16px}.btn{display:block;text-align:center;padding:16px;border-radius:30px;text-decoration:none;font-weight:800;margin:10px 0}.yellow{background:#FFC107;color:#111}.green{background:#0a7a42;color:#fff}.card{background:#1a1a1a;border:1px solid #333;border-radius:20px;padding:18px;margin:14px 0}section{padding:22px 16px}footer{background:#000;padding:22px 16px}footer a{color:#ccc;text-decoration:none;display:block;margin:8px 0}.float{position:fixed;bottom:16px;right:16px;background:#25D366;font-size:28px;padding:12px 16px;border-radius:50%;text-decoration:none}
-</style></head><body>
-<header><div class="logo">Sava<span style="color:#FFC107">Tech</span> Kenya<small>CLEAN GROWTH • NAIROBI</small></div><button id="menuBtn" onclick="toggleMenu()">☰</button></header>
-<div id="menu"><a href="#home" onclick="toggleMenu()">Home</a><a href="#portfolio" onclick="toggleMenu()">Our Work</a><a href="#services" onclick="toggleMenu()">Services</a><a href="#savakidogo" onclick="toggleMenu()">SavaKidogo</a><a href="#pay" onclick="toggleMenu()">Pay</a><a href="#contact" onclick="toggleMenu()">Contact</a><a class="btn yellow" href="https://wa.me/254103028794">💬 Chat on WhatsApp</a></div>
-<div class="hero" id="home"><h1>We Build Websites + M-Pesa for Kenyan Businesses</h1><p>From <b>KES 5,000</b>. Live in <b>3 days</b>. Lipa na M-Pesa.</p><a class="btn yellow" href="https://wa.me/254103028794?text=Niaje!%20Nataka%20website">💬 Chat on WhatsApp</a><a class="btn green" href="https://savatech-crm.onrender.com/join">Get Website + M-Pesa</a><a class="btn green" href="#portfolio">See Our Work →</a></div>
-<section id="portfolio"><h2>Our Work - Tazama Kazi Yetu</h2><div class="card"><h3>Mama Fresh Groceries</h3><p>Gikomba • Website + WhatsApp + M-Pesa • KES 5,000</p><a class="btn green" href="https://wa.me/254103028794?text=Nataka%20Mama%20Fresh%20demo">View Demo →</a></div><div class="card"><h3>SavaKidogo App</h3><p>Save Kidogo, Grow Kubwa • Goals + Progress</p><a class="btn green" href="/login">Open SavaKidogo →</a></div><div class="card"><h3>Salon Booking Site</h3><p>Kawangware • Bookings doubled</p><a class="btn green" href="https://wa.me/254103028794?text=Nataka%20salon%20site">See Story →</a></div></section>
-<section id="services"><h2>What We Do</h2><div class="card"><h3>Websites</h3><p><b>from KES 5,000</b></p><p>A clean website that makes your biashara look serious.</p><a class="btn green" href="https://wa.me/254103028794?text=Nataka%20Website%205000">Order on WhatsApp →</a></div><div class="card"><h3>M-Pesa Integration</h3><p><b>from KES 3,000</b></p><p>Customers pay direct with STK Push.</p><a class="btn green" href="https://wa.me/254103028794?text=Nataka%20M-Pesa">Order on WhatsApp →</a></div><div class="card"><h3>Hosting</h3><p><b>KES 1,500/year</b></p><p>Your site stays online. We manage everything.</p><a class="btn green" href="https://wa.me/254103028794?text=Nataka%20Hosting">Order on WhatsApp →</a></div></section>
-<section id="savakidogo"><h2>Save Kidogo, Grow Kubwa</h2><div class="card"><p>DEMO GOAL • Biashara Stock</p><h2>KES <span id="saved">6500</span> / 10,000</h2><div style="background:#333;height:14px;border-radius:20px;overflow:hidden"><div id="bar" style="background:#0a7a42;height:14px;width:65%"></div></div><p><span id="pct">65</span>% done • KES <span id="left">3500</span> to go</p><input id="amt" value="500" style="width:100%;padding:14px;border-radius:12px;border:1px solid #555;background:#111;color:#fff;font-size:18px"><a class="btn green" href="#" onclick="addSave();return false;">Add Saving</a><p style="text-align:center"><button onclick="quick(100)" style="padding:10px 14px;border-radius:20px;background:#222;color:#fff;border:1px solid #555">KES 100</button> <button onclick="quick(500)" style="padding:10px 14px;border-radius:20px;background:#222;color:#fff;border:1px solid #555">KES 500</button> <button onclick="quick(1000)" style="padding:10px 14px;border-radius:20px;background:#222;color:#fff;border:1px solid #555">KES 1000</button></p></div></section>
-<section id="pay"><h2>Ready kulipa? Ni rahisi.</h2><p>Tuma ujumbe WhatsApp na jina la package unayotaka. Tutakutumia hatua za M-Pesa.</p><a class="btn green" href="https://wa.me/254103028794?text=Nataka%20hatua%20za%20M-Pesa">Ask for M-Pesa steps</a><p style="text-align:center;color:#aaa">WhatsApp: 0103 028 794</p></section>
-<footer id="contact"><h3>SavaTech Kenya</h3><p style="color:#ccc">We build websites + M-Pesa for Kenyan businesses.</p><a href="#home">Home</a><a href="#portfolio">Our Work</a><a href="#services">Services</a><a href="#savakidogo">SavaKidogo</a><p style="color:#ccc">WhatsApp: 0103 028 794<br>Email: hello@savatech.co.ke<br>Nairobi, Kenya</p><p style="text-align:center;color:#888">© 2026 SavaTech Kenya • Made in Nairobi</p><div style="text-align:center;padding:12px;font-size:14px"><a href="/privacy" style="color:#ccc;margin:0 10px">Privacy Policy</a> | <a href="/terms" style="color:#ccc;margin:0 10px">Terms of Service</a></div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SavaTech Kenya</title>
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#0f0f0f;color:#fff;line-height:1.45;-webkit-text-size-adjust:100%}
+img,svg{max-width:100%;height:auto}
+a{color:inherit}
+header{background:#fff;color:#111;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:50;box-shadow:0 2px 10px rgba(0,0,0,.08);gap:10px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.logo-wrap{width:54px;height:54px;flex:0 0 54px;display:flex;align-items:center;justify-content:center}
+.logo-wrap svg{width:54px;height:54px;display:block}
+.brand-text{min-width:0}
+.brand-text .name{font-size:20px;font-weight:900;line-height:1.1;color:#111;word-wrap:break-word}
+.brand-text .name .tech{color:#0a7a42}
+.brand-text .name .ke{color:#b58900}
+.brand-text .tag{display:block;font-size:9px;letter-spacing:1.8px;color:#555;margin-top:3px;font-weight:700}
+.header-right{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.flag{font-size:26px;line-height:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))}
+#menuBtn{background:#f4f4f4;border:1px solid #ddd;color:#111;font-size:24px;padding:8px 12px;border-radius:10px;cursor:pointer;line-height:1;min-width:46px}
+#menu{display:none;background:#fff;color:#111;padding:8px 16px 16px;border-top:1px solid #e5e5e5;position:sticky;top:74px;z-index:49;box-shadow:0 8px 16px rgba(0,0,0,.06)}
+#menu a{display:block;color:#111;text-decoration:none;font-size:18px;font-weight:700;padding:13px 4px;border-bottom:1px solid #eee}
+#menu a:last-child{border-bottom:none}
+#menu a.menu-wa{margin-top:10px;background:#0a7a42;color:#fff;border-radius:12px;text-align:center;padding:14px 10px;border-bottom:none}
+.hero{background:linear-gradient(135deg,#0a7a42,#1a5a2e);padding:28px 16px 30px}
+.hero h1{margin:0 0 10px;font-size:30px;line-height:1.2}
+.hero p{margin:0 0 16px;font-size:17px;color:#f2fff7}
+.btn{display:block;text-align:center;padding:15px 16px;border-radius:30px;text-decoration:none;font-weight:800;margin:10px 0;border:none;cursor:pointer;font-size:16px;width:100%}
+.yellow{background:#FFC107;color:#111}
+.green{background:#0a7a42;color:#fff}
+.dark{background:#1a1a1a;color:#fff;border:1px solid #444}
+section{padding:24px 16px}
+section h2{margin:0 0 14px;font-size:28px;line-height:1.2}
+.card{background:#1a1a1a;border:1px solid #333;border-radius:20px;padding:18px;margin:14px 0;overflow:hidden}
+.card h3{margin:0 0 8px;font-size:24px;line-height:1.2}
+.card p{margin:8px 0;color:#e6e6e6}
+.price{color:#FFC107;font-size:20px;font-weight:800}
+.muted{color:#bbb;font-size:14px}
+.pill{display:inline-block;background:#123a25;color:#c9f2d9;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:700;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:1fr;gap:14px}
+label{display:block;font-size:14px;font-weight:700;margin:10px 0 6px;color:#f0f0f0}
+input,select,textarea{width:100%;padding:14px;border-radius:12px;border:1px solid #555;background:#111;color:#fff;font-size:16px}
+textarea{min-height:90px;resize:vertical}
+.help{font-size:13px;color:#bbb;margin-top:8px}
+.total-box{background:#10261a;border:1px solid #2d6a46;border-radius:14px;padding:14px;margin-top:12px}
+.total-box .amt{font-size:28px;font-weight:900;color:#FFC107;margin-top:4px}
+.status-msg{display:none;margin-top:12px;padding:12px;border-radius:12px;font-size:14px}
+.status-msg.ok{display:block;background:#15361f;color:#d8ffe5;border:1px solid #2f7a45}
+.status-msg.err{display:block;background:#3a1717;color:#ffd8d8;border:1px solid #7a2f2f}
+footer{background:#000;padding:24px 16px 90px}
+footer h3{margin:0 0 8px}
+footer p{color:#ccc;margin:8px 0}
+footer a{color:#ccc;text-decoration:none;display:block;margin:8px 0}
+.footer-links{margin:12px 0}
+.copy{text-align:center;color:#888;margin-top:18px;font-size:14px}
+.policy{text-align:center;padding:12px 0 0;font-size:14px}
+.policy a{display:inline;color:#ccc;margin:0 8px}
+/* SavaBot - moved up so it never covers main content/buttons */
+#savabot{position:fixed;bottom:16px;left:16px;z-index:40}
+#savabot-toggle{background:#0a7a42;color:#fff;border:none;padding:12px 16px;border-radius:30px;font-weight:800;font-size:14px;box-shadow:0 6px 16px rgba(0,0,0,.25);cursor:pointer}
+#chatbox{display:none;background:#fff;color:#111;width:300px;max-width:calc(100vw - 32px);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.35);overflow:hidden;margin-top:10px}
+.chat-head{background:#0a7a42;color:#fff;padding:12px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+.chat-close{cursor:pointer;font-size:18px;line-height:1;padding:0 4px}
+#msgs{height:210px;overflow:auto;padding:10px;text-align:left;font-size:14px;background:#f7f7f7}
+#msgs p{margin:0 0 10px;line-height:1.4;word-wrap:break-word}
+.chat-input{display:flex;gap:6px;padding:8px;background:#fff;border-top:1px solid #eee}
+.chat-input input{flex:1;padding:10px;border-radius:20px;border:1px solid #ddd;background:#fff;color:#111;font-size:14px;min-width:0}
+.chat-input button{background:#0a7a42;color:#fff;border:none;padding:10px 14px;border-radius:20px;font-weight:700;cursor:pointer;flex:0 0 auto}
+@media (min-width:700px){
+  .hero{padding:44px 28px}
+  .hero h1{font-size:42px;max-width:760px}
+  section{padding:32px 24px;max-width:980px;margin:0 auto}
+  footer .inner{max-width:980px;margin:0 auto}
+  .grid{grid-template-columns:repeat(3,1fr)}
+  #menu{padding:10px 24px 18px}
+}
+@media (max-width:420px){
+  .brand-text .name{font-size:17px}
+  .brand-text .tag{font-size:8px;letter-spacing:1.2px}
+  .logo-wrap,.logo-wrap svg{width:48px;height:48px;flex-basis:48px}
+  .hero h1{font-size:27px}
+  .card h3{font-size:22px}
+  #savabot{left:10px;bottom:10px}
+  #chatbox{width:290px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo-wrap" aria-label="SavaTech Kenya logo">
+      <svg viewBox="0 0 100 100" role="img" aria-label="SavaTech coin logo" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="coinGold" cx="35%" cy="30%" r="75%">
+            <stop offset="0%" stop-color="#FFE58A"/>
+            <stop offset="45%" stop-color="#FFC107"/>
+            <stop offset="100%" stop-color="#D89B00"/>
+          </radialGradient>
+          <linearGradient id="coinDark" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0d8a4d"/>
+            <stop offset="100%" stop-color="#075f35"/>
+          </linearGradient>
+        </defs>
+        <circle cx="50" cy="50" r="47" fill="url(#coinGold)"/>
+        <circle cx="50" cy="50" r="41" fill="none" stroke="#8a5b00" stroke-width="2.5" opacity="0.55"/>
+        <circle cx="50" cy="50" r="36" fill="url(#coinDark)"/>
+        <circle cx="50" cy="50" r="31" fill="none" stroke="#FFC107" stroke-width="2.2"/>
+        <path d="M63 36c-3.8-3.6-8.3-5.5-13.8-5.5-8.8 0-15.2 4.8-15.2 12 0 6.8 4.2 10.2 13.2 12.1 7.2 1.5 9.8 3.2 9.8 6.7 0 4-3.6 6.5-9.4 6.5-5.4 0-9.6-1.8-13.6-5.8l-4.8 5.2c4.7 4.9 10.8 7.4 18.1 7.4 9.8 0 16.8-5.1 16.8-13 0-7.2-4.4-10.8-13.9-12.8-6.8-1.4-9.1-3-9.1-6.1 0-3.4 3.1-5.6 8.2-5.6 4.2 0 7.7 1.3 10.8 4.1L63 36z" fill="#FFC107"/>
+        <circle cx="72" cy="27" r="3.2" fill="#FFE58A"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <div class="name">Sava<span class="tech">Tech</span> <span class="ke">Kenya</span></div>
+      <small class="tag">CLEAN GROWTH • NAIROBI</small>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="flag" aria-label="Kenyan flag" title="Kenya">🇰🇪</span>
+    <button id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="menu" onclick="toggleMenu()">☰</button>
+  </div>
+</header>
+
+<nav id="menu">
+  <a href="#home" onclick="closeMenu()">Home</a>
+  <a href="#work" onclick="closeMenu()">Our Work</a>
+  <a href="#services" onclick="closeMenu()">Services</a>
+  <a href="#savakidogo" onclick="closeMenu()">SavaKidogo</a>
+  <a href="#pay" onclick="closeMenu()">Pay</a>
+  <a href="#contact" onclick="closeMenu()">Contact</a>
+  <a class="menu-wa" href="https://wa.me/254103028794?text=Hi%20SavaTech%20Kenya%2C%20I%20need%20help" target="_blank" rel="noopener">💬 Chat on WhatsApp</a>
+</nav>
+
+<div class="hero" id="home">
+  <div class="pill">SAVATECH KENYA • NAIROBI</div>
+  <h1>We Build Websites + M-Pesa for Kenyan Businesses</h1>
+  <p>From <b>KES 5,000</b>. Live in <b>3 days</b>. Simple, clean, and mobile friendly.</p>
+  <a class="btn yellow" href="https://wa.me/254103028794?text=Hi%20SavaTech%20Kenya%2C%20I%20want%20a%20website" target="_blank" rel="noopener">💬 Chat on WhatsApp</a>
+  <a class="btn dark" href="#pay">Pay / Order Now</a>
+  <a class="btn green" href="#work">See Our Work →</a>
+</div>
+
+<section id="work">
+  <h2>Our Work - Tazama Kazi Yetu</h2>
+  <div class="card">
+    <h3>Mama Fresh Groceries</h3>
+    <p>Gikomba • Website + WhatsApp + M-Pesa</p>
+    <p class="muted">Simple business page that helps customers order fast.</p>
+    <a class="btn green" href="https://wa.me/254103028794?text=Hi%20SavaTech%2C%20show%20me%20Mama%20Fresh%20demo" target="_blank" rel="noopener">View Demo →</a>
+  </div>
+  <div class="card">
+    <h3>SavaKidogo App</h3>
+    <p>Save Kidogo, Grow Kubwa • Goals + Progress</p>
+    <p class="muted">Micro-savings for School Fees, Stock, Rent, and Emergency Fund.</p>
+    <a class="btn green" href="/login">Open SavaKidogo →</a>
+  </div>
+  <div class="card">
+    <h3>Salon Booking Site</h3>
+    <p>Kawangware • Bookings made easy</p>
+    <p class="muted">Customers see services and book on WhatsApp.</p>
+    <a class="btn green" href="https://wa.me/254103028794?text=Hi%20SavaTech%2C%20show%20me%20salon%20site%20demo" target="_blank" rel="noopener">View Demo →</a>
+  </div>
+</section>
+<section id="services">
+  <h2>What We Do</h2>
+  <div class="card">
+    <h3>Websites</h3>
+    <p class="price">from KES 5,000</p>
+    <p>A clean website that makes your biashara look serious and easy to trust.</p>
+    <a class="btn green" href="https://wa.me/254103028794?text=Hi%20SavaTech%2C%20I%20want%20a%20Website%20from%20KES%205000" target="_blank" rel="noopener">Order on WhatsApp →</a>
+  </div>
+  <div class="card">
+    <h3>M-Pesa Integration</h3>
+    <p class="price">from KES 3,000</p>
+    <p>Let customers pay you easily. We connect M-Pesa to your website or app flow.</p>
+    <a class="btn green" href="https://wa.me/254103028794?text=Hi%20SavaTech%2C%20I%20want%20M-Pesa%20Integration%20from%20KES%203000" target="_blank" rel="noopener">Order on WhatsApp →</a>
+  </div>
+  <div class="card">
+    <h3>Hosting</h3>
+    <p class="price">KES 1,500/year</p>
+    <p>Your site stays online. We help keep it live and working.</p>
+    <a class="btn green" href="https://wa.me/254103028794?text=Hi%20SavaTech%2C%20I%20want%20Hosting%20KES%201500%20per%20year" target="_blank" rel="noopener">Order on WhatsApp →</a>
+  </div>
+  <div class="card" style="border-color:#5a4a1a;background:#1b1a14;">
+    <div class="pill">BEST VALUE</div>
+    <h3>COMBO: Website + M-Pesa</h3>
+    <p class="price">KES 7,000</p>
+    <p>Website plus M-Pesa setup together. Good for businesses that want to sell and get paid online.</p>
+    <a class="btn yellow" href="https://wa.me/254103028794?text=Hi%20SavaTech%2C%20I%20want%20the%20COMBO%20Website%20%2B%20M-Pesa%20KES%207000" target="_blank" rel="noopener">Order COMBO on WhatsApp →</a>
+  </div>
+</section>
+
+<section id="savakidogo">
+  <h2>Save Kidogo, Grow Kubwa</h2>
+  <div class="card">
+    <p class="pill">DEMO GOAL • Biashara Stock</p>
+    <h3 style="margin-top:4px;">KES <span id="saved">6500</span> / 10,000</h3>
+    <div style="background:#333;height:14px;border-radius:20px;overflow:hidden;margin:10px 0">
+      <div id="bar" style="background:#0a7a42;height:14px;width:65%;transition:width .2s"></div>
+    </div>
+    <p><span id="pct">65</span>% done • KES <span id="left">3500</span> to go</p>
+    <label for="amt">Add amount (KES)</label>
+    <input id="amt" value="500" type="number" min="1" inputmode="numeric">
+    <button class="btn green" type="button" onclick="addSave()">Add Saving</button>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+      <button type="button" onclick="quick(100)" style="padding:10px 14px;border-radius:20px;background:#222;color:#fff;border:1px solid #555;cursor:pointer">KES 100</button>
+      <button type="button" onclick="quick(500)" style="padding:10px 14px;border-radius:20px;background:#222;color:#fff;border:1px solid #555;cursor:pointer">KES 500</button>
+      <button type="button" onclick="quick(1000)" style="padding:10px 14px;border-radius:20px;background:#222;color:#fff;border:1px solid #555;cursor:pointer">KES 1000</button>
+    </div>
+    <p class="help">This is a demo on the website. For real saving, open SavaKidogo.</p>
+    <a class="btn dark" href="/login">Open SavaKidogo App →</a>
+  </div>
+</section>
+
+<section id="pay">
+  <h2>Pay / Place Order</h2>
+  <p>Choose a service, fill your details, save your order, then confirm on WhatsApp. We will guide you on M-Pesa payment steps.</p>
+  <div class="card">
+    <form id="orderForm" onsubmit="submitOrder(event)">
+      <label for="service">Choose service</label>
+      <select id="service" name="service" required onchange="syncAmount()">
+        <option value="Website" data-amount="5000">Website - from KES 5,000</option>
+        <option value="M-Pesa Integration" data-amount="3000">M-Pesa Integration - from KES 3,000</option>
+        <option value="Hosting" data-amount="1500">Hosting - KES 1,500/year</option>
+        <option value="COMBO Website + M-Pesa" data-amount="7000">COMBO Website + M-Pesa - KES 7,000</option>
+      </select>
+
+      <label for="amount">Amount (KES)</label>
+      <input id="amount" name="amount" type="number" min="1" value="5000" required>
+
+      <label for="customer_name">Your name</label>
+      <input id="customer_name" name="customer_name" type="text" placeholder="e.g. Jane Wanjiku" required>
+
+      <label for="phone">Phone number</label>
+      <input id="phone" name="phone" type="tel" placeholder="e.g. 0712345678" required>
+
+      <label for="business_name">Business name</label>
+      <input id="business_name" name="business_name" type="text" placeholder="e.g. Mama Fresh Groceries">
+
+      <label for="notes">Notes (optional)</label>
+      <textarea id="notes" name="notes" placeholder="Tell us what you need..."></textarea>
+
+      <div class="total-box">
+        <div style="font-size:14px;color:#cfe8d8;">Selected total</div>
+        <div class="amt">KES <span id="totalDisplay">5000</span></div>
+        <div class="help" style="margin-top:6px;">M-Pesa STK Push is not live yet. After saving, you will confirm on WhatsApp and we will send payment steps.</div>
+      </div>
+
+      <button class="btn yellow" type="submit" id="submitBtn" style="margin-top:14px;">Save Order &amp; Continue to WhatsApp</button>
+      <div id="orderStatus" class="status-msg"></div>
+    </form>
+  </div>
+</section>
+<footer id="contact">
+  <div class="inner">
+    <h3>SavaTech Kenya</h3>
+    <p>We build websites + M-Pesa for Kenyan businesses.</p>
+    <div class="footer-links">
+      <a href="#home" onclick="closeMenu()">Home</a>
+      <a href="#work" onclick="closeMenu()">Our Work</a>
+      <a href="#services" onclick="closeMenu()">Services</a>
+      <a href="#savakidogo" onclick="closeMenu()">SavaKidogo</a>
+      <a href="#pay" onclick="closeMenu()">Pay</a>
+      <a href="#contact" onclick="closeMenu()">Contact</a>
+    </div>
+    <p>WhatsApp: <a href="https://wa.me/254103028794" style="display:inline;color:#9fe0b8" target="_blank" rel="noopener">0103 028 794</a><br>
+    Email: hello@savatech.co.ke<br>
+    Nairobi, Kenya 🇰🇪</p>
+    <p class="copy">© 2026 SavaTech Kenya • Made in Nairobi</p>
+    <div class="policy">
+      <a href="/privacy">Privacy Policy</a> | <a href="/terms">Terms of Service</a>
+    </div>
+  </div>
 </footer>
-<a class="float" href="https://wa.me/254103028794">💬</a>
+
+<div id="savabot">
+  <button id="savabot-toggle" onclick="toggleChat()" aria-expanded="false" aria-controls="chatbox">🤖 Chat SavaBot</button>
+  <div id="chatbox" aria-label="SavaBot chat">
+    <div class="chat-head">
+      <span>🤖 SavaBot AI</span>
+      <span class="chat-close" onclick="toggleChat(false)" aria-label="Close chat">✕</span>
+    </div>
+    <div id="msgs"><p><b>SavaBot:</b> Hi! I can help with websites, M-Pesa integration, hosting, or SavaKidogo. What do you need?</p></div>
+    <div class="chat-input">
+      <input id="msg" placeholder="Ask anything..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendMsg();}">
+      <button type="button" onclick="sendMsg()">Send</button>
+    </div>
+  </div>
+</div>
+
 <script>
-let saved=6500,goal=10000;
-function toggleMenu(){let m=document.getElementById('menu');let b=document.getElementById('menuBtn');if(m.style.display==='block'){m.style.display='none';b.innerHTML='☰';}else{m.style.display='block';b.innerHTML='✕';}}
-function update(){let p=Math.min(100,Math.round(saved/goal*100));document.getElementById('saved').innerText=saved.toLocaleString();document.getElementById('pct').innerText=p;document.getElementById('left').innerText=Math.max(0,goal-saved).toLocaleString();document.getElementById('bar').style.width=p+'%';}
-function addSave(){let v=parseInt(document.getElementById('amt').value||0);saved+=v;update();}
-function quick(v){saved+=v;update();}
-</script><div style="position:fixed;bottom:15px;left:15px;z-index:999"><button onclick="document.getElementById('chatbox').style.display='block'" style="background:#0a7a42;color:white;border:none;padding:13px 18px;border-radius:30px;font-weight:bold">🤖 Chat SavaBot</button><div id="chatbox" style="display:none;background:white;color:#111;width:300px;max-width:90vw;border-radius:15px;box-shadow:0 5px 20px rgba(0,0,0,0.3);overflow:hidden;margin-top:10px"><div style="background:#0a7a42;color:white;padding:12px;font-weight:bold">🤖 SavaBot AI <span onclick="document.getElementById('chatbox').style.display='none'" style="float:right;cursor:pointer">X</span></div><div id="msgs" style="height:200px;overflow:auto;padding:10px;text-align:left;font-size:14px"></div><div style="display:flex;padding:8px"><input id="msg" placeholder="Ask anything..." style="flex:1;padding:9px;border-radius:20px;border:1px solid #ddd"><button onclick="sendMsg()" style="background:#0a7a42;color:white;border:none;padding:9px 15px;border-radius:20px;margin-left:5px">Send</button></div></div></div><script>function sendMsg(){let m=document.getElementById('msg').value;if(!m)return;document.getElementById('msgs').innerHTML+='<p><b>You:</b> '+m+'</p>';document.getElementById('msg').value='';fetch('/api/chat?msg='+encodeURIComponent(m)).then(r=>r.json()).then(d=>{document.getElementById('msgs').innerHTML+='<p><b>SavaBot:</b> '+d.reply+'</p>';});}</script></body></html>
+let saved = 6500;
+const goal = 10000;
+
+function toggleMenu(force){
+  const m = document.getElementById('menu');
+  const b = document.getElementById('menuBtn');
+  const open = typeof force === 'boolean' ? force : m.style.display !== 'block';
+  m.style.display = open ? 'block' : 'none';
+  b.innerHTML = open ? '✕' : '☰';
+  b.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+function closeMenu(){
+  if (window.innerWidth < 900) toggleMenu(false);
+}
+
+function update(){
+  const p = Math.min(100, Math.round(saved / goal * 100));
+  document.getElementById('saved').innerText = saved.toLocaleString();
+  document.getElementById('pct').innerText = p;
+  document.getElementById('left').innerText = Math.max(0, goal - saved).toLocaleString();
+  document.getElementById('bar').style.width = p + '%';
+}
+function addSave(){
+  const v = parseInt(document.getElementById('amt').value || 0, 10);
+  if (!isNaN(v) && v > 0) { saved += v; update(); }
+}
+function quick(v){ saved += v; update(); }
+
+function syncAmount(){
+  const sel = document.getElementById('service');
+  const opt = sel.options[sel.selectedIndex];
+  const amount = opt.getAttribute('data-amount') || '0';
+  document.getElementById('amount').value = amount;
+  document.getElementById('totalDisplay').innerText = Number(amount).toLocaleString();
+}
+document.getElementById('amount').addEventListener('input', function(){
+  const v = parseInt(this.value || 0, 10);
+  document.getElementById('totalDisplay').innerText = (isNaN(v) ? 0 : v).toLocaleString();
+});
+
+function showStatus(msg, ok){
+  const el = document.getElementById('orderStatus');
+  el.className = 'status-msg ' + (ok ? 'ok' : 'err');
+  el.textContent = msg;
+}
+
+async function submitOrder(e){
+  e.preventDefault();
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.textContent = 'Saving order...';
+  showStatus('', true);
+  document.getElementById('orderStatus').className = 'status-msg';
+
+  const payload = {
+    service: document.getElementById('service').value,
+    amount: document.getElementById('amount').value,
+    customer_name: document.getElementById('customer_name').value.trim(),
+    phone: document.getElementById('phone').value.trim(),
+    business_name: document.getElementById('business_name').value.trim(),
+    notes: document.getElementById('notes').value.trim()
+  };
+
+  try {
+    const res = await fetch('/api/order', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.error || 'Could not save order');
+
+    const msg = `Hi SavaTech Kenya, I have placed an order.%0A%0AOrder ID: ${data.order_id}%0AName: ${encodeURIComponent(payload.customer_name)}%0APhone: ${encodeURIComponent(payload.phone)}%0ABusiness: ${encodeURIComponent(payload.business_name || '-') }%0AService: ${encodeURIComponent(payload.service)}%0AAmount: KES ${encodeURIComponent(payload.amount)}%0ANotes: ${encodeURIComponent(payload.notes || '-') }%0A%0APlease send me M-Pesa payment steps.`;
+    const wa = `https://wa.me/254103028794?text=${msg}`;
+    showStatus('Order saved. Opening WhatsApp for confirmation...', true);
+    window.location.href = wa;
+  } catch (err) {
+    showStatus('Order not saved. Please check details and try again, or WhatsApp us directly.', false);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Save Order & Continue to WhatsApp';
+  }
+}
+
+function toggleChat(force){
+  const box = document.getElementById('chatbox');
+  const btn = document.getElementById('savabot-toggle');
+  const open = typeof force === 'boolean' ? force : box.style.display !== 'block';
+  box.style.display = open ? 'block' : 'none';
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; });
+}
+function sendMsg(){
+  const input = document.getElementById('msg');
+  const m = input.value.trim();
+  if(!m) return;
+  const msgs = document.getElementById('msgs');
+  msgs.innerHTML += '<p><b>You:</b> ' + escapeHtml(m) + '</p>';
+  input.value = '';
+  msgs.innerHTML += '<p id="typing"><b>SavaBot:</b> ...</p>';
+  msgs.scrollTop = msgs.scrollHeight;
+  fetch('/api/chat?msg=' + encodeURIComponent(m))
+    .then(r => r.json())
+    .then(d => {
+      const t = document.getElementById('typing');
+      if (t) t.remove();
+      msgs.innerHTML += '<p><b>SavaBot:</b> ' + escapeHtml(d.reply || 'No reply') + '</p>';
+      msgs.scrollTop = msgs.scrollHeight;
+    })
+    .catch(() => {
+      const t = document.getElementById('typing');
+      if (t) t.remove();
+      msgs.innerHTML += '<p><b>SavaBot:</b> Network issue. Please try again or WhatsApp 0103 028 794.</p>';
+      msgs.scrollTop = msgs.scrollHeight;
+    });
+}
+
+syncAmount();
+update();
+</script>
+</body>
+</html>

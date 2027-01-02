@@ -62,6 +62,7 @@ def init_db():
         CREATE TABLE IF NOT EXISTS stk_requests (id SERIAL PRIMARY KEY, user_id INTEGER REFERENCES users(id), checkout_request_id TEXT UNIQUE, merchant_request_id TEXT, amount NUMERIC NOT NULL, phone TEXT NOT NULL, status TEXT DEFAULT 'pending', result_code TEXT, result_desc TEXT, mpesa_receipt TEXT, goal TEXT DEFAULT 'Other', created_at TIMESTAMP DEFAULT NOW());
         CREATE TABLE IF NOT EXISTS goals (id SERIAL PRIMARY KEY, user_id INTEGER REFERENCES users(id), title TEXT NOT NULL, target_amount NUMERIC NOT NULL, created_at TIMESTAMP DEFAULT NOW());
         ALTER TABLE stk_requests ADD COLUMN IF NOT EXISTS goal TEXT DEFAULT 'Other';
+        CREATE TABLE IF NOT EXISTS orders (id SERIAL PRIMARY KEY, customer_name TEXT NOT NULL, phone TEXT NOT NULL, business_name TEXT, service TEXT NOT NULL, amount NUMERIC NOT NULL, notes TEXT, status TEXT DEFAULT 'New', created_at TIMESTAMP DEFAULT NOW());
         """)
     else:
         db.executescript("""
@@ -69,6 +70,7 @@ def init_db():
         CREATE TABLE IF NOT EXISTS transactions (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER REFERENCES users(id), type TEXT CHECK(type IN ('deposit','withdraw')), amount REAL NOT NULL CHECK(amount>0), note TEXT, method TEXT DEFAULT 'manual', status TEXT DEFAULT 'approved', created_at TEXT DEFAULT CURRENT_TIMESTAMP);
         CREATE TABLE IF NOT EXISTS stk_requests (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER REFERENCES users(id), checkout_request_id TEXT UNIQUE, merchant_request_id TEXT, amount REAL NOT NULL, phone TEXT NOT NULL, status TEXT DEFAULT 'pending', result_code TEXT, result_desc TEXT, mpesa_receipt TEXT, goal TEXT DEFAULT 'Other', created_at TEXT DEFAULT CURRENT_TIMESTAMP);
         CREATE TABLE IF NOT EXISTS goals (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER REFERENCES users(id), title TEXT NOT NULL, target_amount REAL NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+        CREATE TABLE IF NOT EXISTS orders (id INTEGER PRIMARY KEY AUTOINCREMENT, customer_name TEXT NOT NULL, phone TEXT NOT NULL, business_name TEXT, service TEXT NOT NULL, amount REAL NOT NULL, notes TEXT, status TEXT DEFAULT 'New', created_at TEXT DEFAULT CURRENT_TIMESTAMP);
         """)
     db.commit()
 
@@ -113,7 +115,7 @@ def ai_reply(msg):
         return "AI is not connected yet. Add your Gemini Key. Meanwhile WhatsApp us: 0103 028 794"
     try:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key={API_KEY}"
-        SYSTEM = "You are SavaBot, AI assistant for SavaTech Kenya, Nairobi. WhatsApp: 0103 028 794. IMPORTANT: Look at the LAST user message only to choose language. Ignore language of old messages. LANGUAGE RULE: Reply in the SAME language as the user. English question = English only. Kiswahili question = Kiswahili only. Sheng question = light Sheng mix. Never force Sheng. FACTS ONLY: Website KES 5000, M-Pesa integration KES 3000, COMBO Website+M-Pesa KES 7000, Hosting KES 1500/year. SavaKidogo helps save small money for School Fees, Stock, Rent, and goals. Minimum deposit is KES 50 for all goals including Emergency Fund. Emergency Fund minimum withdrawal is KES 500. Deposit is free. Withdrawal fee is 2 percent, minimum KES 10, maximum KES 100. Example withdraw KES 500, fee KES 10, receive KES 490. Do not invent prices, features, or promises. If you do not know, say you do not know and give WhatsApp. STYLE: Friendly, clear, accurate, 2 to 4 short sentences. First answer the question directly. Then ask ONE helpful follow-up question. If user gives feedback or complaint, thank them, repeat the problem in one line to confirm, and say WhatsApp 0103 028 794 for human help. Only give WhatsApp when user wants to order, needs human, or you do not know. Never say you are Google, Gemini, or ChatGPT. You are SavaBot."
+        SYSTEM = "You are SavaBot, AI assistant for SavaTech Kenya, Nairobi. WhatsApp: 0103 028 794. IMPORTANT: Look at the LAST user message only to choose language. Ignore language of old messages. LANGUAGE RULE: Reply in the SAME language as the user. English question = English only. Kiswahili question = Kiswahili only. Sheng question = light Sheng mix. Never force Sheng. FACTS ONLY: Website from KES 5000, M-Pesa integration from KES 3000, COMBO Website+M-Pesa KES 7000, Hosting KES 1500/year. SavaKidogo helps save small money for School Fees, Stock, Rent, and goals. Minimum deposit is KES 50 for all goals including Emergency Fund. Emergency Fund minimum withdrawal is KES 500. Deposit is free. Withdrawal fee is 2 percent, minimum KES 10, maximum KES 100. Example withdraw KES 500, fee KES 10, receive KES 490. STK Push is not live yet; customers can place order and confirm on WhatsApp for M-Pesa steps. Do not invent prices, features, or promises. If you do not know, say you do not know and give WhatsApp. STYLE: Friendly, clear, accurate, 2 to 4 short sentences. First answer the question directly. Then ask ONE helpful follow-up question. If user gives feedback or complaint, thank them, repeat the problem in one line to confirm, and say WhatsApp 0103 028 794 for human help. Only give WhatsApp when user wants to order, needs human, or you do not know. Never say you are Google, Gemini, or ChatGPT. You are SavaBot."
         data = {"contents": [{"role":"user","parts":[{"text": SYSTEM + "\nUser: " + msg}]}], "generationConfig": {"maxOutputTokens": 600, "temperature": 0.7}}
         r = requests.post(url, json=data, timeout=30)
         j = r.json()
@@ -131,16 +133,59 @@ def api_chat():
     msg = request.args.get("msg","")
     return jsonify({"reply": ai_reply(msg)})
 
+
+@app.route("/api/order", methods=["POST"])
+def api_order():
+    data = request.get_json(silent=True) or {}
+    service = str(data.get("service", "")).strip()
+    amount_raw = str(data.get("amount", "")).strip()
+    customer_name = str(data.get("customer_name", "")).strip()
+    phone = str(data.get("phone", "")).strip().replace(" ", "")
+    business_name = str(data.get("business_name", "")).strip()
+    notes = str(data.get("notes", "")).strip()
+
+    allowed = {
+        "Website": 5000,
+        "M-Pesa Integration": 3000,
+        "Hosting": 1500,
+        "COMBO Website + M-Pesa": 7000,
+    }
+    if service not in allowed:
+        return jsonify({"ok": False, "error": "Choose a valid service."}), 400
+    try:
+        amount = float(amount_raw)
+    except Exception:
+        return jsonify({"ok": False, "error": "Amount must be a number."}), 400
+    if amount < allowed[service]:
+        return jsonify({"ok": False, "error": f"Minimum amount for {service} is KES {allowed[service]}."}), 400
+    if not customer_name or len(customer_name) < 2:
+        return jsonify({"ok": False, "error": "Enter your name."}), 400
+    digits = "".join(ch for ch in phone if ch.isdigit())
+    if len(digits) < 10:
+        return jsonify({"ok": False, "error": "Enter a valid phone number."}), 400
+
+    cur = q("INSERT INTO orders (customer_name, phone, business_name, service, amount, notes, status) VALUES (?,?,?,?,?,?,?)",
+            (customer_name, phone, business_name, service, amount, notes, "New"))
+    db = get_db()
+    db.commit()
+    if USE_POSTGRES:
+        order_id = q("SELECT id FROM orders WHERE phone=? ORDER BY id DESC LIMIT 1", (phone,)).fetchone()["id"]
+    else:
+        order_id = cur.lastrowid
+    return jsonify({"ok": True, "order_id": order_id})
+
 @app.route("/portfolio")
 def portfolio():
-    return open('portfolio.html').read()
+    return open('portfolio.html', encoding='utf-8').read()
 
 @app.route("/")
 def home():
+    # Public homepage for visitors; SavaKidogo dashboard for logged-in users
     if "user_id" not in session:
-        return redirect("/portfolio")
+        return open("portfolio.html", encoding="utf-8").read()
     u = current_user()
-    if not u: return redirect(url_for("login"))
+    if not u:
+        return open("portfolio.html", encoding="utf-8").read()
     if u["must_change_pin"]: return redirect(url_for("change_pin"))
     bal = get_balance(u["id"])
     cur = q("SELECT * FROM goals WHERE user_id=? ORDER BY id DESC", (u["id"],))
@@ -150,9 +195,9 @@ def home():
     goals_html = "".join([f"<p><b>{g['title']}</b><br>KES {get_goal_balance(u['id'],g['title']):,.2f} / {float(g['target_amount']):,.2f} ({get_goal_balance(u['id'],g['title'])/float(g['target_amount'])*100 if float(g['target_amount'])>0 else 0:.1f}%)<br><progress value='{get_goal_balance(u['id'],g['title'])}' max='{float(g['target_amount'])}' style='width:100%'></progress></p>" for g in goals]) or "<p>No goal yet. Set one below.</p>"
     txns_html = "".join([f"<tr><td>{t['created_at']}</td><td>{t['type']}</td><td>{float(t['amount']):,.2f}</td><td>{t['note'] or ''}</td></tr>" for t in txns]) or "<tr><td colspan=4>No transactions yet</td></tr>"
     content = f"""
-    <div class="card"><p>Hello, <b>{u['name']}</b> <span class="pill">{u['phone']}</span></p><div class="bal" style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap"><span id="bal-val">KES {bal:,.2f}</span> <button type="button" id="eye-btn" onclick="toggleBal()" style="background:none;border:none;font-size:22px;cursor:pointer;display:inline;vertical-align:middle;margin-left:8px">👁️</button></div><script>function toggleBal(){{var v=document.getElementById("bal-val");var b=document.getElementById("eye-btn");if(v.dataset.hidden==="1"){{v.textContent=v.dataset.real;b.textContent="👁️";v.dataset.hidden="0";localStorage.setItem("hideBal","0")}}else{{v.dataset.real=v.textContent;v.textContent="KES ......";b.textContent="🙈";v.dataset.hidden="1";localStorage.setItem("hideBal","1")}}}}if(localStorage.getItem("hideBal")==="1"){{var v=document.getElementById("bal-val");v.dataset.real=v.textContent;v.textContent="KES ......";document.getElementById("eye-btn").textContent="🙈";v.dataset.hidden="1"}}</script><p>Your money, growing slowly and surely.</p><a href="/admin">Admin View →</a></div>
-    <div class="card"><h3>Withdraw Request</h3><p>Fee 2% (min KES 10, max KES 100). Example: withdraw 500, receive 490.</p><form method="post" action="/transaction"><input type="number" step="0.01" min="1" name="amount" placeholder="Amount e.g. 50" required><input name="note" placeholder="Note e.g. reason"><select name="type"><option value="withdraw">Withdraw (-)</option></select><select name="goal"><option>Emergency Fund</option><option>School Fees</option><option>Stock</option><option>Rent</option><option>Other</option></select><button>Save</button></form><small>Tip: KES 50/day = KES 18,250/year</small></div><div class="card"><h3>📱 Pay with M-Pesa (STK Push - Sandbox Test)</h3><p>Minimum deposit KES 50. Safaricom will send a pop-up to your phone. Enter M-Pesa PIN ONLY on your phone.</p><form method="post" action="/stk-push"><input type="number" step="1" min="50" max="1000" name="amount" placeholder="Amount e.g. 50" required><input name="phone" placeholder="Phone e.g. 0712345678" value="" ><select name="goal"><option>Emergency Fund</option><option>School Fees</option><option>Stock</option><option>Rent</option><option>Other</option></select><button>Pay with M-Pesa</button></form><small>Sandbox test. Minimum deposit KES 50.</small></div>
-    <div class="card"><h3>🎯 Goals</h3>{goals_html}<form method="post" action="/goal"><input name="title" placeholder="Goal e.g. Emergency Fund" required><input type="number" step="0.01" min="1" name="target_amount" placeholder="Target Amount" required><button>Set Goal</button></form></div>
+    <div class="card"><p>Hello, <b>{u['name']}</b> <span class="pill">{u['phone']}</span></p><div class="bal" style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap"><span id="bal-val">KES {bal:,.2f}</span> <button type="button" id="eye-btn" onclick="toggleBal()" style="background:none;border:none;font-size:22px;cursor:pointer;display:inline;vertical-align:middle;margin-left:8px">👁️</button></div><script>function toggleBal(){{var v=document.getElementById("bal-val");var b=document.getElementById("eye-btn");if(v.dataset.hidden==="1"){{v.textContent=v.dataset.real;b.textContent="👁️";v.dataset.hidden="0";localStorage.setItem("hideBal","0")}}else{{v.dataset.real=v.textContent;v.textContent="KES ......";b.textContent="🙈";v.dataset.hidden="1";localStorage.setItem("hideBal","1")}}}}if(localStorage.getItem("hideBal")==="1"){{var v=document.getElementById("bal-val");v.dataset.real=v.textContent;v.textContent="KES ......";document.getElementById("eye-btn").textContent="🙈";v.dataset.hidden="1"}}</script><p>Your money, growing slowly and surely.</p><a href="/admin">Admin View &rarr;</a> | <a href="/portfolio">Website</a></div>
+    <div class="card"><h3>Withdraw Request</h3><p>Fee 2% (min KES 10, max KES 100). Example: withdraw 500, receive 490.</p><form method="post" action="/transaction"><input type="number" step="0.01" min="1" name="amount" placeholder="Amount e.g. 50" required><input name="note" placeholder="Note e.g. reason"><select name="type"><option value="withdraw">Withdraw (-)</option></select><select name="goal"><option>Emergency Fund</option><option>School Fees</option><option>Stock</option><option>Rent</option><option>Other</option></select><button>Save</button></form><small>Tip: KES 50/day = KES 18,250/year</small></div><div class="card"><h3>Pay with M-Pesa (STK Push - Sandbox Test)</h3><p>Minimum deposit KES 50. Safaricom will send a pop-up to your phone. Enter M-Pesa PIN ONLY on your phone.</p><form method="post" action="/stk-push"><input type="number" step="1" min="50" max="1000" name="amount" placeholder="Amount e.g. 50" required><input name="phone" placeholder="Phone e.g. 0712345678" value="" ><select name="goal"><option>Emergency Fund</option><option>School Fees</option><option>Stock</option><option>Rent</option><option>Other</option></select><button>Pay with M-Pesa</button></form><small>Sandbox test. Minimum deposit KES 50.</small></div>
+    <div class="card"><h3>Goals</h3>{goals_html}<form method="post" action="/goal"><input name="title" placeholder="Goal e.g. Emergency Fund" required><input type="number" step="0.01" min="1" name="target_amount" placeholder="Target Amount" required><button>Set Goal</button></form></div>
     <div class="card"><h3>History</h3><table><tr><th>Date</th><th>Type</th><th>Amount</th><th>Note</th></tr>{txns_html}</table></div>
     """
     return render_template_string(BASE, content=content, user=u)
@@ -212,6 +257,35 @@ def txn():
 def goal():
     u=current_user(); q("INSERT INTO goals (user_id, title, target_amount) VALUES (?,?,?)", (u["id"], request.form.get("title"), float(request.form.get("target_amount")))); get_db().commit(); flash("Goal set!"); return redirect(url_for("home"))
 
+@app.route("/admin/order-status/<int:oid>", methods=["POST"])
+@login_required
+def admin_order_status(oid):
+    u = current_user()
+    if not u["is_admin"]:
+        flash("Admin only.")
+        return redirect(url_for("home"))
+    status = request.form.get("status", "New")
+    if status not in ("New", "Paid", "In Progress", "Done"):
+        status = "New"
+    q("UPDATE orders SET status=? WHERE id=?", (status, oid))
+    get_db().commit()
+    flash("Order status updated.")
+    return redirect(url_for("admin"))
+
+
+@app.route("/admin/delete-order/<int:oid>", methods=["POST"])
+@login_required
+def admin_delete_order(oid):
+    u = current_user()
+    if not u["is_admin"]:
+        flash("Admin only.")
+        return redirect(url_for("home"))
+    q("DELETE FROM orders WHERE id=?", (oid,))
+    get_db().commit()
+    flash("Order deleted.")
+    return redirect(url_for("admin"))
+
+
 @app.route("/admin/delete-txn/<int:tid>", methods=["POST"])
 @login_required
 def admin_delete_txn(tid):
@@ -232,11 +306,91 @@ def admin_delete_txn(tid):
 @app.route("/admin")
 @login_required
 def admin():
-    u=current_user(); cur=q("SELECT u.*, COALESCE((SELECT SUM(CASE WHEN type='deposit' THEN amount ELSE -amount END) FROM transactions t WHERE t.user_id=u.id AND status='approved'),0) as bal FROM users u ORDER BY u.id DESC"); users=cur.fetchall()
-    rows="".join([f"<tr><td>{x['name']}</td><td>{x['phone']}</td><td>{float(x['bal']):,.2f}</td></tr>" for x in users])
-    txns=q("SELECT t.*, u.name FROM transactions t JOIN users u ON u.id=t.user_id ORDER BY t.id DESC LIMIT 20").fetchall()
-    trows="".join([f"<tr><td>{t['name']}</td><td>{t['type']}</td><td>{float(t['amount']):,.2f}</td><td>{t['note']}</td><td><form method='post' action='/admin/delete-txn/{t['id']}' onsubmit=\"return confirm('Reverse this transaction?')\"><button>Reverse</button></form></td></tr>" for t in txns])
-    content=f"""<div class="card"><h3>Admin — All Savers</h3><p>Logged in as {u['name']}</p><table><tr><th>Name</th><th>Phone</th><th>Balance</th></tr>{rows}</table><p><h3>Recent Transactions</h3><table><tr><th>Name</th><th>Type</th><th>Amount</th><th>Note</th><th></th></tr>{trows}</table><p><a href="/admin-reset">Reset a Friend PIN →</a></p><p><a href="/">← Back to my savings</a></p></p></div>"""
+    u = current_user()
+    if not u["is_admin"]:
+        flash("Admin only.")
+        return redirect(url_for("home"))
+
+    orders = q("SELECT * FROM orders ORDER BY id DESC LIMIT 100").fetchall()
+    total_orders = len(orders)
+    total_amount = sum(float(o["amount"] or 0) for o in orders)
+    new_count = sum(1 for o in orders if (o["status"] or "") == "New")
+    paid_count = sum(1 for o in orders if (o["status"] or "") == "Paid")
+    done_count = sum(1 for o in orders if (o["status"] or "") == "Done")
+
+    def wa_link(phone, name="", service=""):
+        digits = "".join(ch for ch in str(phone) if ch.isdigit())
+        if digits.startswith("0"):
+            digits = "254" + digits[1:]
+        msg = f"Hi {name or 'there'}, this is SavaTech Kenya about your {service or 'order'}."
+        return "https://wa.me/" + digits + "?text=" + requests.utils.quote(msg)
+
+    order_rows = ""
+    for o in orders:
+        oid = o["id"]
+        status = o["status"] or "New"
+        def sel(v, status=status):
+            return "selected" if status == v else ""
+        phone = o["phone"] or ""
+        name = o["customer_name"] or ""
+        biz = o["business_name"] or ""
+        service = o["service"] or ""
+        amount = float(o["amount"] or 0)
+        notes = (o["notes"] or "")
+        created = o["created_at"]
+        order_rows += "<tr>"
+        order_rows += f"<td>#{oid}<br><small>{created}</small></td>"
+        order_rows += f"<td><b>{name}</b><br>{phone}<br><small>{biz}</small></td>"
+        order_rows += f"<td>{service}<br><b>KES {amount:,.0f}</b></td>"
+        order_rows += f"<td>{notes}</td>"
+        order_rows += "<td>"
+        order_rows += f"<form method='post' action='/admin/order-status/{oid}' style='margin-bottom:6px'>"
+        order_rows += "<select name='status' style='padding:8px;border-radius:8px;background:#0B1210;color:#fff;border:1px solid #2a3a32;width:100%'>"
+        order_rows += f"<option {sel('New')}>New</option>"
+        order_rows += f"<option {sel('Paid')}>Paid</option>"
+        order_rows += f"<option {sel('In Progress')}>In Progress</option>"
+        order_rows += f"<option {sel('Done')}>Done</option>"
+        order_rows += "</select><button style='margin-top:6px;padding:8px'>Save</button></form>"
+        order_rows += f"<a href='{wa_link(phone,name,service)}' style='display:inline-block;margin:4px 0'>WhatsApp</a>"
+        order_rows += f"<form method='post' action='/admin/delete-order/{oid}' onsubmit=\"return confirm('Delete this order?')\" style='margin-top:6px'>"
+        order_rows += "<button class='out' style='padding:8px;background:#dc2626'>Delete</button></form></td></tr>"
+    if not order_rows:
+        order_rows = "<tr><td colspan='5'>No orders yet.</td></tr>"
+
+    seen = {}
+    for o in orders:
+        key = str(o["phone"]).strip()
+        if key and key not in seen:
+            seen[key] = o
+    crm_rows = ""
+    for o in seen.values():
+        name = o["customer_name"] or ""
+        phone = o["phone"] or ""
+        biz = o["business_name"] or "-"
+        service = o["service"] or ""
+        crm_rows += f"<tr><td>{name}</td><td>{phone}</td><td>{biz}</td><td>{service}</td><td><a href='{wa_link(phone,name,service)}'>WhatsApp</a></td></tr>"
+    if not crm_rows:
+        crm_rows = "<tr><td colspan='5'>No customers yet.</td></tr>"
+
+    cur = q("SELECT u.*, COALESCE((SELECT SUM(CASE WHEN type='deposit' THEN amount ELSE -amount END) FROM transactions t WHERE t.user_id=u.id AND status='approved'),0) as bal FROM users u ORDER BY u.id DESC")
+    users = cur.fetchall()
+    rows = "".join([f"<tr><td>{x['name']}</td><td>{x['phone']}</td><td>{float(x['bal']):,.2f}</td></tr>" for x in users]) or "<tr><td colspan='3'>No savers yet.</td></tr>"
+    txns = q("SELECT t.*, u.name FROM transactions t JOIN users u ON u.id=t.user_id ORDER BY t.id DESC LIMIT 20").fetchall()
+    trows = "".join([f"<tr><td>{t['name']}</td><td>{t['type']}</td><td>{float(t['amount']):,.2f}</td><td>{t['note']}</td><td><form method='post' action='/admin/delete-txn/{t['id']}' onsubmit=\"return confirm('Reverse this transaction?')\"><button style='padding:8px'>Reverse</button></form></td></tr>" for t in txns]) or "<tr><td colspan='5'>No transactions yet.</td></tr>"
+
+    content = f"""<div class="card"><h3>SavaTech Admin</h3><p>Logged in as {u['name']}</p>
+<p><a href="/portfolio">&larr; Back to website</a> | <a href="/">SavaKidogo home</a> | <a href="/admin-reset">Reset a Friend PIN</a></p></div>
+<div class="card"><h3>Orders Summary</h3>
+<p><b>Total orders:</b> {total_orders} &nbsp; <b>Total amount:</b> KES {total_amount:,.0f}</p>
+<p><b>New:</b> {new_count} &nbsp; <b>Paid:</b> {paid_count} &nbsp; <b>Done:</b> {done_count}</p></div>
+<div class="card"><h3>Website Orders</h3>
+<div style="overflow:auto"><table><tr><th>Order</th><th>Customer</th><th>Service</th><th>Notes</th><th>Action</th></tr>{order_rows}</table></div></div>
+<div class="card"><h3>CRM Customers (from orders)</h3>
+<div style="overflow:auto"><table><tr><th>Name</th><th>Phone</th><th>Business</th><th>Last Service</th><th>WhatsApp</th></tr>{crm_rows}</table></div></div>
+<div class="card"><h3>SavaKidogo Savers</h3>
+<div style="overflow:auto"><table><tr><th>Name</th><th>Phone</th><th>Balance</th></tr>{rows}</table></div></div>
+<div class="card"><h3>Recent SavaKidogo Transactions</h3>
+<div style="overflow:auto"><table><tr><th>Name</th><th>Type</th><th>Amount</th><th>Note</th><th></th></tr>{trows}</table></div></div>"""
     return render_template_string(BASE, content=content, user=u)
 
 
